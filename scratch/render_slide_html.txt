@@ -1,0 +1,434 @@
+    function renderSlideHtml(slide, index, size = '1080px', isForExport = false) {
+      const pageNumStr = `${(index + 1).toString().padStart(2, '0')}/${slides.length.toString().padStart(2, '0')}`;
+      const epText = `エピソード ・ ${slide.episode || '01'}`;
+      
+      // Determine theme text styles
+      let titleColorClass = "text-white";
+      let subColorClass = "text-[#cbb5a1]";
+      let metaColorClass = "text-[#8e7a68]";
+      let accentBorderClass = "border-[#cbb5a1]/25";
+      
+      if (activeTheme === 'cream') {
+        titleColorClass = "text-[#2e2520]";
+        subColorClass = "text-[#6b5e56]";
+        metaColorClass = "text-[#a0938b]";
+        accentBorderClass = "border-[#bfa38f]/30";
+      } else if (activeTheme === 'modern') {
+        titleColorClass = "text-white";
+        subColorClass = "text-gray-400";
+        metaColorClass = "text-gray-500";
+        accentBorderClass = "border-gray-800";
+      }
+
+      // Convert line breaks to <br> for main copy (supporting both real newlines and literal \n string)
+      const formattedMain = (slide.main || '').replace(/\\n/g, '<br>').replace(/\n/g, '<br>');
+      const formattedSub = (slide.sub || '').replace(/\\n/g, '<br>').replace(/\n/g, '<br>');
+
+      // Layout Specific renders
+      let contentHtml = '';
+
+      if (slide.type === 'cover') {
+        // COVER LAYOUT: Clean full-width editorial style (Vertical metadata bar removed)
+        contentHtml = `
+          <div class="h-full flex flex-col justify-between items-start">
+            <div class="w-full flex-grow flex flex-col justify-between items-start">
+              <div class="w-full flex-grow flex items-center justify-center relative py-4">
+                <!-- Tilted photo frame (resized to 52% to leave space for titles) -->
+                <div class="w-[52%] aspect-[4/5] photo-frame transform -rotate-2 relative shadow-2xl z-10">
+                  <img src="${slide.image}" class="photo-inner-img" crossorigin="anonymous">
+                </div>
+                <!-- Overlapping small decorative label -->
+                <div class="absolute right-[20%] top-[10%] bg-[#ef4444] text-white font-serif-jp font-bold text-xs px-2.5 py-1 rounded shadow-md z-20 tracking-wider">
+                  人図鑑
+                </div>
+              </div>
+              
+              <!-- Large overlap title -->
+              <div class="w-full mt-2 mb-2 z-20">
+                <h2 class="text-[44px] font-bold font-serif-kr tracking-tight leading-[1.25] mb-3.5 ${titleColorClass} text-glow">
+                  ${formattedMain || '사람도감 이야기'}
+                </h2>
+                <p class="text-[18px] font-sans-jp font-light tracking-wide leading-relaxed ${subColorClass}">
+                  ${formattedSub || '이야기를 시작합니다'}
+                </p>
+              </div>
+            </div>
+            
+            <!-- Bottom metadata -->
+            <div class="w-full flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+              <span>사람도감 VOL.${slide.episode}</span>
+              <span>${slide.place || '잠실새내'}</span>
+            </div>
+          </div>
+        `;
+      } 
+      else if (slide.type === 'first_meet') {
+        // FIRST MEET LAYOUT: Asymmetrical magazine intro split
+        contentHtml = `
+          <div class="h-full flex flex-col justify-between">
+            <div class="flex justify-between items-center text-[13px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pb-3">
+              <span>${epText}</span>
+              <span class="tracking-widest uppercase font-sans-kr">01 / FIRST MEET</span>
+            </div>
+
+            <!-- Split Column content -->
+            <div class="flex-grow flex items-center gap-10 my-4">
+              <!-- Left side: Text column -->
+              <div class="w-[50%] flex flex-col justify-center">
+                <span class="text-[64px] font-serif-kr text-[#ef4444]/20 leading-none mb-2 font-bold select-none">01</span>
+                <h2 class="text-[34px] font-bold font-serif-kr leading-snug mb-4 ${titleColorClass} text-glow">
+                  ${formattedMain}
+                </h2>
+                <p class="text-[16px] font-sans-jp font-light leading-relaxed ${subColorClass}">
+                  ${formattedSub}
+                </p>
+              </div>
+              <!-- Right side: Tall snap image -->
+              <div class="w-[50%] aspect-[3/4] photo-frame transform rotate-1 shadow-xl">
+                <img src="${slide.image}" class="photo-inner-img" crossorigin="anonymous">
+              </div>
+            </div>
+
+            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+              <span>KJ KAKEHASHI 사람도감</span>
+              <span>${pageNumStr}</span>
+            </div>
+          </div>
+        `;
+      }
+      else if (slide.type === 'place' || slide.type === 'place1' || slide.type === 'place2') {
+        // PLACE LAYOUT: Postcard 스냅 앤 맵 (Asymmetric overlap style)
+        contentHtml = `
+          <div class="h-full flex flex-col justify-between">
+            <div class="flex justify-between items-center text-[13px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pb-3">
+              <span>${epText}</span>
+              <span class="tracking-widest uppercase font-sans-kr">${slide.type === 'place2' ? '03 / LOCAL PLACE 2' : '02 / LOCAL PLACE 1'}</span>
+            </div>
+            
+            <div class="flex-grow flex flex-col justify-center relative my-4">
+              <!-- Tilted Landscape Image shifted right -->
+              <div class="w-[85%] aspect-[16/10] photo-frame ml-auto transform -rotate-1 shadow-lg relative z-10">
+                <img src="${slide.image}" class="photo-inner-img" crossorigin="anonymous">
+                <div class="absolute bottom-3 left-4 bg-black/60 px-2.5 py-0.5 text-[10px] text-white font-sans rounded">
+                  SNAP NO.${slide.type === 'place2' ? '03' : '02'}
+                </div>
+              </div>
+              
+              <!-- Asymmetric Overlapping Text Block in bottom-left -->
+              <div class="absolute left-0 bottom-2 w-[65%] bg-[var(--card-bg)] border ${accentBorderClass} p-5 rounded-xl shadow-2xl z-20 transform translate-y-1">
+                <div class="mb-2">
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#ef4444]/10 text-[#ef4444] border border-[#ef4444]/20 inline-flex items-center gap-1 font-sans-kr whitespace-nowrap max-w-full">
+                    <i data-lucide="map-pin" class="w-3 h-3 flex-shrink-0"></i>
+                    <span class="truncate">${slide.place || '장소'}</span>
+                  </span>
+                </div>
+                <h2 class="text-[28px] font-bold font-serif-kr leading-snug mb-2 ${titleColorClass}">
+                  ${formattedMain}
+                </h2>
+                <p class="text-[15px] font-sans-jp font-light leading-normal ${subColorClass}">
+                  ${formattedSub}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+              <span>KJ KAKEHASHI 사람도감</span>
+              <span>${pageNumStr}</span>
+            </div>
+          </div>
+        `;
+      }
+      else if (slide.type === 'dialogue') {
+        // DIALOGUE LAYOUT: Elegant book dialogue with mini polaroid detail
+        contentHtml = `
+          <div class="h-full flex flex-col justify-between">
+            <div class="flex justify-between items-center text-[13px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pb-3">
+              <span>${epText}</span>
+              <span class="tracking-widest uppercase font-sans-kr">04 / CONVERSATION</span>
+            </div>
+
+            <div class="flex-grow flex items-center gap-6 my-4">
+              <!-- Left side: Dialogue text -->
+              <div class="flex-grow flex flex-col justify-center">
+                <span class="text-[64px] font-serif-kr text-[#ef4444]/35 leading-none h-6 block">- “</span>
+                <h2 class="text-[28px] font-bold font-serif-kr leading-relaxed ${titleColorClass} text-glow pl-4 mb-2">
+                  ${formattedMain}
+                </h2>
+                <div class="pl-4 mt-2">
+                  <p class="text-[15px] font-sans-jp font-light italic leading-relaxed border-l-2 border-[#ef4444]/30 pl-3 ${subColorClass}">
+                    ${formattedSub}
+                  </p>
+                </div>
+              </div>
+              <!-- Right side: Polaroid image -->
+              <div class="w-[38%] aspect-square photo-frame transform rotate-3 flex-shrink-0 shadow-lg">
+                <img src="${slide.image}" class="photo-inner-img" crossorigin="anonymous">
+              </div>
+            </div>
+
+            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+              <span>KJ KAKEHASHI 사람도감</span>
+              <span>${pageNumStr}</span>
+            </div>
+          </div>
+        `;
+      }
+      else if (slide.type === 'highlight') {
+        // HIGHLIGHT LAYOUT: Asymmetric paper-tape snap
+        contentHtml = `
+          <div class="h-full flex flex-col justify-between">
+            <div class="flex justify-between items-center text-[13px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pb-3">
+              <span>${epText}</span>
+              <span class="tracking-widest uppercase font-sans-kr">05 / HIGHLIGHT MOMENT</span>
+            </div>
+
+            <div class="flex-grow flex items-center gap-10 my-4">
+              <!-- Left side: Image -->
+              <div class="w-[52%] aspect-[4/5] photo-frame transform -rotate-1 shadow-2xl relative z-10">
+                <img src="${slide.image}" class="photo-inner-img" crossorigin="anonymous">
+                <!-- Tiny paper tape decor at top -->
+                <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 w-16 h-5 bg-white/10 backdrop-blur-sm border border-white/10 rotate-1"></div>
+              </div>
+              <!-- Right side: Text details -->
+              <div class="w-[48%] flex flex-col justify-center">
+                <div class="w-8 h-[2.5px] bg-[#ef4444] mb-4"></div>
+                <h2 class="text-[30px] font-bold font-serif-kr leading-snug mb-4 ${titleColorClass} text-glow">
+                  ${formattedMain}
+                </h2>
+                <p class="text-[16px] font-sans-jp font-light leading-relaxed ${subColorClass}">
+                  ${formattedSub}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+              <span>KJ KAKEHASHI 사람도감</span>
+              <span>${pageNumStr}</span>
+            </div>
+          </div>
+        `;
+      }
+      else if (slide.type === 'summary') {
+        // SUMMARY LAYOUT: Cinematic horizontal layout
+        contentHtml = `
+          <div class="h-full flex flex-col justify-between">
+            <div class="flex justify-between items-center text-[13px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pb-3">
+              <span>${epText}</span>
+              <span class="tracking-widest uppercase font-sans-kr">06 / SUMMARY</span>
+            </div>
+
+            <div class="flex-grow flex flex-col justify-center gap-6 my-2">
+              <!-- Cinematic widescreen photo -->
+              <div class="w-full aspect-[21/9] photo-frame p-1 shadow-lg">
+                <img src="${slide.image}" class="photo-inner-img" crossorigin="anonymous">
+              </div>
+              <!-- Text content centered -->
+              <div class="text-center px-6">
+                <h2 class="text-[28px] font-bold font-serif-kr leading-snug mb-3 ${titleColorClass}">
+                  ${formattedMain}
+                </h2>
+                <p class="text-[16px] font-sans-jp font-light leading-relaxed ${subColorClass}">
+                  ${formattedSub}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+              <span>KJ KAKEHASHI 사람도감</span>
+              <span>${pageNumStr}</span>
+            </div>
+          </div>
+        `;
+      }
+      else if (slide.type === 'review') {
+        // REVIEW LAYOUT: Column layout spread
+        contentHtml = `
+          <div class="h-full flex flex-col justify-between">
+            <div class="flex justify-between items-center text-[13px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pb-3">
+              <span>${epText}</span>
+              <span class="tracking-widest uppercase font-sans-kr">07 / THOUGHTS</span>
+            </div>
+
+            <div class="flex-grow flex items-center gap-8 my-4">
+              <!-- Left side: Text -->
+              <div class="w-[58%] flex flex-col justify-center">
+                <h2 class="text-[28px] font-bold font-serif-kr leading-snug mb-4 ${titleColorClass} text-glow">
+                  ${formattedMain}
+                </h2>
+                <p class="text-[15px] font-sans-jp font-light leading-relaxed ${subColorClass}">
+                  ${formattedSub}
+                </p>
+              </div>
+              <!-- Right side: Narrow portrait photo -->
+              <div class="w-[42%] aspect-[9/16] photo-frame transform rotate-1 shadow-xl">
+                <img src="${slide.image}" class="photo-inner-img" crossorigin="anonymous">
+              </div>
+            </div>
+
+            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+              <span>KJ KAKEHASHI 사람도감</span>
+              <span>${pageNumStr}</span>
+            </div>
+          </div>
+        `;
+      }
+      else if (slide.type === 'japanese_quote') {
+        // WORDS OF SOUL LAYOUT: Combined Quote Slide (Calligraphy board style with a Red seal)
+        contentHtml = `
+          <div class="h-full flex flex-col justify-between">
+            <div class="flex justify-between items-center text-[13px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pb-3">
+              <span>${epText}</span>
+              <span class="tracking-widest uppercase font-sans-kr">08 / WORDS OF SOUL</span>
+            </div>
+
+            <!-- Poster Board -->
+            <div class="my-auto relative px-10 py-12 rounded-2xl bg-[var(--card-bg)]/40 border ${accentBorderClass} backdrop-blur-md shadow-2xl flex flex-col items-center text-center overflow-hidden">
+              <!-- Red Seal (낙관 인장) representing connection/kizuna -->
+              <div class="absolute right-6 top-6 w-12 h-12 rounded-full border-2 border-red-500/70 flex items-center justify-center text-red-500/70 font-serif-jp font-bold text-lg select-none rotate-6" style="background-color: rgba(239, 68, 68, 0.05); box-shadow: inset 0 0 8px rgba(239, 68, 68, 0.1);">
+                絆
+              </div>
+
+              <i data-lucide="quote" class="w-8 h-8 text-[#ef4444]/60 mb-6"></i>
+
+              <!-- Japanese original -->
+              <h2 class="text-[30px] font-bold font-serif-jp leading-relaxed tracking-wider mb-6 text-white text-glow">
+                ${formattedSub}
+              </h2>
+
+              <!-- Divider -->
+              <div class="w-16 h-[1px] bg-[#ef4444]/40 mb-6"></div>
+
+              <!-- Korean Translation -->
+              <p class="text-[19px] font-serif-kr font-medium ${subColorClass} leading-relaxed">
+                ${formattedMain}
+              </p>
+
+              ${slide.quote ? `<p class="text-[12px] ${metaColorClass} mt-6 italic font-sans-kr">— ${slide.quote}</p>` : ''}
+            </div>
+
+            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+              <span>KJ KAKEHASHI 사람도감</span>
+              <span>${pageNumStr}</span>
+            </div>
+          </div>
+        `;
+      }
+      else if (slide.type === 'next') {
+        // NEXT STORY LAYOUT: Save incentive with central circular snapshot
+        contentHtml = `
+          <div class="h-full flex flex-col justify-between items-center text-center">
+            <div class="flex items-center gap-2 text-[13px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} w-full pb-3 justify-between">
+              <span>개인 에피소드 ・ ${slide.episode}</span>
+              <span class="tracking-widest">09 / TO BE CONTINUED</span>
+            </div>
+
+            <!-- Central circle image with custom accent border -->
+            <div class="my-auto flex flex-col items-center gap-6">
+              <div class="w-36 h-36 rounded-full overflow-hidden border-2 border-[var(--accent-color)] p-1 shadow-xl">
+                <img src="${slide.image}" class="w-full h-full object-cover rounded-full" crossorigin="anonymous">
+              </div>
+
+              <div>
+                <h2 class="text-[34px] font-bold font-serif-kr leading-snug mb-3 ${titleColorClass}">
+                  ${formattedMain}
+                </h2>
+                <p class="text-[16px] font-sans-jp font-light leading-relaxed ${subColorClass}">
+                  ${formattedSub}
+                </p>
+              </div>
+
+              <!-- Bookmark save banner -->
+              <div class="flex items-center gap-2.5 bg-[#ef4444]/10 border border-[#ef4444]/25 px-5 py-2 rounded-full text-[13px] font-medium text-[#ef4444] transition-all hover:scale-105">
+                <i data-lucide="bookmark" class="w-3.5 h-3.5 fill-[#ef4444]"></i>
+                <span>이 이야기를 저장하고 다음에 다시 꺼내보세요</span>
+              </div>
+            </div>
+
+            <div class="w-full flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+              <span>KJ KAKEHASHI 사람도감</span>
+              <span>${pageNumStr}</span>
+            </div>
+          </div>
+        `;
+      }
+      else if (slide.type === 'cta') {
+        // CTA LAYOUT: Back cover brand editorial layout
+        contentHtml = `
+          <div class="h-full flex flex-col justify-between items-center text-center">
+            <div class="flex items-center gap-2 text-[13px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} w-full pb-3 justify-between">
+              <span>에피소드 ・ ${slide.episode}</span>
+              <span class="tracking-widest">10 / JOIN US</span>
+            </div>
+
+            <div class="my-auto flex flex-col items-center gap-6">
+              <!-- Brand Emblem -->
+              <div class="w-20 h-20 rounded-2xl overflow-hidden shadow-xl flex items-center justify-center bg-[var(--card-bg)] border ${accentBorderClass}">
+                <img src="${LOGO_BASE64}" class="w-full h-full object-cover" alt="KJ Kakehashi Logo">
+              </div>
+
+              <div>
+                <h2 class="text-[36px] font-bold font-serif-kr tracking-wide mb-3 ${titleColorClass}">
+                  ${formattedMain}
+                </h2>
+                <div class="w-10 h-[1.5px] bg-[#ef4444] mx-auto my-4"></div>
+                <p class="text-[17px] font-sans-jp font-light tracking-widest ${subColorClass} leading-relaxed">
+                  ${formattedSub}
+                </p>
+              </div>
+
+              <!-- Contact Details Block -->
+              <div class="mt-4 bg-[#231d1a]/40 border ${accentBorderClass} px-6 py-3 rounded-xl flex items-center gap-3 text-[14px] font-bold text-[#ef4444]">
+                <i data-lucide="instagram" class="w-4 h-4"></i>
+                <span>@kj.kakehasi</span>
+                <span class="text-white/20">|</span>
+                <span class="text-white/70 font-sans-kr font-medium">한일교류 아카이브</span>
+              </div>
+
+              <!-- Hashtags Block -->
+              <div class="mt-4 flex flex-wrap justify-center gap-x-3 gap-y-1 max-w-sm text-[13px] font-sans font-light tracking-wide ${metaColorClass} opacity-85">
+                <span>#一人旅</span>
+                <span>#旅の出会い</span>
+                <span>#旅行の思い出</span>
+                <span>#韓国で友達作り</span>
+                <span>#韓国留学</span>
+                <span>#韓国旅行中</span>
+                <span>#韓国好き女子</span>
+                <span>#日韓カップル</span>
+                <span>#日韓交流</span>
+                <span>#KJカケハシ</span>
+                <span>#KJ카케하시</span>
+              </div>
+            </div>
+
+            <div class="w-full flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+              <span>KJ KAKEHASHI 사람도감</span>
+              <span>${pageNumStr}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="slide-render-container theme-${activeTheme} w-full h-full relative" style="width: ${size}; height: ${size};">
+          <!-- Background Blur layer -->
+          <img class="slide-bg-blur" src="${slide.image}" crossorigin="anonymous">
+          <!-- Dark Brown or Light Beige blend overlay -->
+          <div class="slide-bg-gradient"></div>
+          <!-- Fine paper grain texture overlay -->
+          <div class="slide-grain-overlay"></div>
+          <!-- Content Layer -->
+          <div class="slide-content-layer">
+            ${contentHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // DOWNLOAD INDIVIDUAL SLIDE
+    async function downloadActiveSlide() {
+      const loader = document.getElementById('export-loader');
+      document.getElementById('loader-title').innerText = "슬라이드 이미지 렌더링 중...";
+      document.getElementById('loader-subtitle').innerText = "선택하신 슬라이드를 저장하고 있습니다.";
+      loader.classList.remove('hidden');
+
+      try {

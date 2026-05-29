@@ -1,0 +1,265 @@
+    /* Premium Design System and Typography Settings */
+    :root {
+      /* Premium Light Theme (Default) */
+      --app-bg: #F9F7F4;
+      --app-card-bg: #FFFFFF;
+      --app-card-border: #E6E1DC;
+      --app-text-main: #332B25;
+      --app-text-sub: #786B62;
+      --app-text-muted: #A3958C;
+      --app-input-bg: #F3EFEA;
+      --app-input-border: #DFD7CF;
+      --app-panel-bg: #F3EFEA;
+      --app-panel-border: #DFD7CF;
+      --app-header-bg: #FFFFFF;
+      --app-header-border: #E6E1DC;
+      --app-scrollbar-track: #FAF8F5;
+      --app-scrollbar-thumb: #DCD6D0;
+      --app-scrollbar-thumb-hover: #C5B9AE;
+    }
+
+    body.app-dark {
+      /* Premium Dark Theme */
+      --app-bg: #0F0D0C;
+      --app-card-bg: #171412;
+      --app-card-border: #2D2520;
+      --app-text-main: #E5E0DB;
+      --app-text-sub: #CBB5A1;
+      --app-text-muted: #8E7A68;
+      --app-input-bg: #231D1A;
+      --app-input-border: #3E322A;
+      --app-panel-bg: #1F1A17;
+      --app-panel-border: #312722;
+      --app-header-bg: #171412;
+      --app-header-border: #2D2520;
+      --app-scrollbar-track: #181513;
+      --app-scrollbar-thumb: #3E352F;
+      --app-scrollbar-thumb-hover: #5A4E45;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', 'Noto Sans JP', sans-serif;
+      background-color: var(--app-bg);
+      color: var(--app-text-main);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Font configurations for slides with mutual fallbacks */
+    .font-serif-kr {
+      font-family: 'Noto Serif KR', 'Noto Serif JP', 'Gowun Batang', serif;
+    }
+    .font-serif-jp {
+      font-family: 'Noto Serif JP', 'Noto Serif KR', 'Gowun Batang', serif;
+    }
+    .font-sans-kr {
+      font-family: 'Noto Sans KR', 'Noto Sans JP', sans-serif;
+    }
+    .font-sans-jp {
+      font-family: 'Noto Sans JP', 'Noto Sans KR', sans-serif;
+    }
+
+    /* Scrollbar style */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--app-scrollbar-track);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--app-scrollbar-thumb);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--app-scrollbar-thumb-hover);
+    }
+
+    /* Interactive animations */
+    .transition-all-300 {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Theme color variables applied dynamically */
+    .theme-autumn {
+      --bg-color: #1a1411;
+      --card-bg: #271f1a;
+      --border-color: rgba(203, 181, 161, 0.22);
+      --text-main: #f7f4f0;
+      --text-sub: #cbb5a1;
+      --text-meta: #8e7a68;
+      --accent-color: #d1bba6;
+      --overlay-blend: rgba(20, 15, 10, 0.65);
+    }
+
+    .theme-cream {
+      --bg-color: #f6f4f0;
+      --card-bg: #ffffff;
+      --border-color: rgba(107, 94, 86, 0.16);
+      --text-main: #2e2520;
+      --text-sub: #6b5e56;
+      --text-meta: #a0938b;
+      --accent-color: #bfa38f;
+      --overlay-blend: rgba(246, 244, 240, 0.45);
+    }
+
+    .theme-modern {
+      --bg-color: #17181c;
+      --card-bg: #222328;
+      --border-color: rgba(255, 255, 255, 0.12);
+      --text-main: #ffffff;
+      --text-sub: #9ca3af;
+      --text-meta: #6b7280;
+      --accent-color: #ef4444; /* red accent */
+      --overlay-blend: rgba(10, 10, 12, 0.7);
+    }
+
+    /* Slide Card Render styles */
+    .slide-render-container {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Background blurred photo style */
+    .slide-bg-blur {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(28px) brightness(0.35) contrast(0.95);
+      transform: scale(1.15);
+      z-index: 1;
+    }
+
+    .theme-cream .slide-bg-blur {
+      filter: blur(32px) brightness(0.92) saturate(0.85);
+    }
+
+    /* Design Magazine Style Background for Intro */
+    .slide-bg-magazine {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.02);
+      z-index: 1;
+      filter: grayscale(0.2) contrast(1.1) brightness(0.4) blur(1.5px);
+      opacity: 0.22;
+      transition: all 0.5s ease;
+    }
+
+    .theme-cream .slide-bg-magazine {
+      filter: sepia(0.18) contrast(1.05) brightness(0.92) blur(1.5px);
+      opacity: 0.13;
+    }
+
+    .theme-modern .slide-bg-magazine {
+      filter: grayscale(0.8) contrast(1.2) brightness(0.35) blur(1.5px);
+      opacity: 0.18;
+    }
+
+    .slide-bg-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(20,15,10,0.2) 0%, rgba(20,15,10,0.8) 100%);
+      z-index: 2;
+    }
+
+    .theme-cream .slide-bg-gradient {
+      background: linear-gradient(180deg, rgba(246,244,240,0.2) 0%, rgba(246,244,240,0.9) 100%);
+    }
+
+    .theme-modern .slide-bg-gradient {
+      background: linear-gradient(180deg, rgba(23,24,28,0.25) 0%, rgba(23,24,28,0.92) 100%);
+    }
+
+    /* Fine Paper Grain Texture overlay */
+    .slide-grain-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 5;
+      mix-blend-mode: overlay;
+    }
+
+    .theme-cream .slide-grain-overlay {
+      opacity: 0.055;
+    }
+
+    .slide-content-layer {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 72px 80px; /* High-res padding for 1080px */
+      box-sizing: border-box;
+    }
+
+    /* Photo Frame inside Slide */
+    .photo-frame {
+      border: 1px solid var(--border-color);
+      background-color: var(--card-bg);
+      padding: 20px;
+      box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5);
+      border-radius: 6px;
+      transition: all 0.3s ease;
+    }
+
+    .theme-cream .photo-frame {
+      box-shadow: 0 15px 35px -10px rgba(107,94,86,0.12);
+    }
+
+    .photo-inner-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 4px;
+      filter: sepia(6%) contrast(1.02);
+    }
+
+    /* Glow details */
+    .text-glow {
+      text-shadow: 0 3px 12px rgba(0,0,0,0.5);
+    }
+    .theme-cream .text-glow {
+      text-shadow: none;
+    }
+
+    /* Phone Mockup Frame styling */
+    .phone-notch {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150px;
+      height: 25px;
+      background: #221c18;
+      border-bottom-left-radius: 18px;
+      border-bottom-right-radius: 18px;
+      z-index: 50;
+    }
+    
+    /* Viewport Scaling to display 1080x1080 inside phone frame */
+    #live-slide-render {
+      width: 1080px;
+      height: 1080px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: top left;
+    }
+
+    /* Vertical text layout option */
+    .vertical-text {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+    }
