@@ -379,6 +379,30 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
         }
       ];
       activeIndex = 0;
+
+      // Update slideMeta to match the loaded slides preset
+      const typeToName = {
+        'cover': 'Cover',
+        'first_meet': '첫만남',
+        'place1': '첫번째 장소',
+        'place2': '두번째 장소',
+        'dialogue': '대화',
+        'highlight': '인상적 순간',
+        'summary': '한줄 에피소드',
+        'review': '후기',
+        'japanese_quote': '감성 명언',
+        'next': '다음 이야기',
+        'cta': 'CTA'
+      };
+      slideMeta.length = 0;
+      slides.forEach((s, idx) => {
+        slideMeta.push({
+          num: (idx + 1).toString().padStart(2, '0'),
+          name: typeToName[s.type] || '일반',
+          langRule: '한국어 본문 / 일본어 서브'
+        });
+      });
+
       updateGlobalSettings();
       renderTabs();
       loadActiveSlideIntoEditor();

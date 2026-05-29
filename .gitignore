@@ -6,3 +6,10 @@ yarn-debug.log*
 yarn-error.log*
 .idea/
 .vscode/
+*.png
+scratch/check_slide_data.js
+scratch/take_screenshot.js
+scratch/test_all_moves.js
+scratch/test_capture_console.js
+scratch/test_move_any_slide.js
+scratch/test_tab_visibility.js
