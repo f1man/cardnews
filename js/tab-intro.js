@@ -192,12 +192,7 @@
     }
 
     function saveIntroToArchive() {
-      let archive = [];
-      try {
-        archive = JSON.parse(localStorage.getItem('kj_intro_archive')) || [];
-      } catch (e) {
-        archive = [];
-      }
+      let archive = safeStorageLoad('kj_intro_archive', []);
       const title = `소개 카드뉴스 세트 (${new Date().toLocaleDateString()})`;
       const item = {
         id: 'intro_' + Date.now(),
@@ -206,7 +201,7 @@
         slides: JSON.parse(JSON.stringify(introSlides))
       };
       archive.unshift(item);
-      localStorage.setItem('kj_intro_archive', JSON.stringify(archive));
+      safeStorageSave('kj_intro_archive', archive);
       renderIntroArchiveList(); // Refresh list immediately!
       showToast("브랜드 소개 카드뉴스가 보관함에 저장되었습니다.");
     }
@@ -215,12 +210,7 @@
       const container = document.getElementById('intro-archive-list');
       if (!container) return;
       container.innerHTML = '';
-      let archive = [];
-      try {
-        archive = JSON.parse(localStorage.getItem('kj_intro_archive')) || [];
-      } catch (e) {
-        archive = [];
-      }
+      let archive = safeStorageLoad('kj_intro_archive', []);
       if (archive.length === 0) {
         container.innerHTML = `
           <div class="flex flex-col items-center justify-center py-16 text-center text-[var(--app-text-muted)] border border-dashed border-[var(--app-panel-border)] rounded-xl bg-[var(--app-panel-bg)]/30 p-8 w-full">
@@ -257,12 +247,7 @@
 
     function loadIntroFromArchive(id) {
       saveIntroBackup();
-      let archive = [];
-      try {
-        archive = JSON.parse(localStorage.getItem('kj_intro_archive')) || [];
-      } catch (e) {
-        archive = [];
-      }
+      let archive = safeStorageLoad('kj_intro_archive', []);
       const item = archive.find(i => i.id === id);
       if (!item) return;
       introSlides = JSON.parse(JSON.stringify(item.slides));
@@ -275,14 +260,9 @@
 
     function deleteIntroFromArchive(id) {
       if (!confirm("정말 이 소개 카드뉴스 세트를 삭제하시겠습니까?")) return;
-      let archive = [];
-      try {
-        archive = JSON.parse(localStorage.getItem('kj_intro_archive')) || [];
-      } catch (e) {
-        archive = [];
-      }
+      let archive = safeStorageLoad('kj_intro_archive', []);
       archive = archive.filter(i => i.id !== id);
-      localStorage.setItem('kj_intro_archive', JSON.stringify(archive));
+      safeStorageSave('kj_intro_archive', archive);
       renderIntroArchiveList();
       showToast("삭제되었습니다.");
     }
@@ -421,7 +401,7 @@
             </div>
           `;
 
-          await new Promise(resolve => setTimeout(resolve, 300));
+          await safeRenderDelay(exportContainer, 600);
 
           const dataUrl = await htmlToImage.toPng(exportContainer.firstElementChild, {
             width: 1080,
@@ -450,65 +430,36 @@
     }
 
     async function generateBrandAI() {
-      const apiKey = document.getElementById('gemini-api-key').value.trim();
       const keyword = document.getElementById('intro-ai-keyword').value.trim();
 
-      if (!apiKey) {
-        alert("Gemini API Key를 상단 설정에서 먼저 입력해주세요!");
-        return;
-      }
       if (!keyword) {
-        alert("AI 브랜드 카피의 영감이 될 간단한 키워드를 입력해주세요!");
+        showToast("AI 브랜드 카피의 영감이 될 간단한 키워드를 입력해주세요!");
         return;
       }
 
-      const loader = document.getElementById('export-loader');
-      if (loader) {
-        document.getElementById('loader-title').innerText = "AI 카피 작성 중...";
-        document.getElementById('loader-subtitle').innerText = `키워드 '${keyword}' 바탕으로 감성 문구를 짓고 있습니다.`;
-        loader.classList.remove('hidden');
-      }
+      const prompt = `
+        키워드 '${keyword}'에 대한 감성적인 한일 교류 브랜딩 카피를 작성하여 JSON 형태로 출력해주세요.
+        - text는 2줄 이하의 한국어이며, 줄바꿈은 \\n으로 표기합니다.
+        - sub는 그에 어울리는 감성적인 일본어 번역문입니다.
+        - category는 카피에 어울리는 분위기 카테고리(travel, cafe, friendship, sunset, night) 중 하나를 정확히 골라주세요.
+      `;
+
+      const responseSchema = {
+        type: "object",
+        properties: {
+          text: { type: "string", description: "Emotional Korean copy. 2 lines max, use \\n for line break." },
+          sub: { type: "string", description: "Beautiful natural Japanese translation of the Korean copy." },
+          category: { type: "string", enum: ["travel", "cafe", "friendship", "sunset", "night"], description: "One of: travel, cafe, friendship, sunset, night" }
+        },
+        required: ["text", "sub", "category"],
+        additionalProperties: false
+      };
 
       try {
-        const modelName = document.getElementById('gemini-model').value || 'gemini-2.5-flash';
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
-
-        const responseSchema = {
-          type: "OBJECT",
-          properties: {
-            text: { type: "STRING", description: "Emotional Korean copy. 2 lines max, use \\n for line break." },
-            sub: { type: "STRING", description: "Beautiful natural Japanese translation of the Korean copy." },
-            category: { type: "STRING", description: "One of: travel, cafe, friendship, sunset, night" }
-          },
-          required: ["text", "sub", "category"]
-        };
-
-        const prompt = `
-          키워드 '${keyword}'에 대한 감성적인 한일 교류 브랜딩 카피를 작성해주세요.
-          - text는 2줄 이하의 한국어이며, 줄바꿈은 \\n으로 표기합니다.
-          - sub는 그에 어울리는 감성적인 일본어 번역문입니다.
-          - category는 카피에 어울리는 분위기 카테고리(travel, cafe, friendship, sunset, night) 중 하나를 정확히 골라주세요.
-        `;
-
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              responseMimeType: "application/json",
-              responseSchema: responseSchema,
-              temperature: 0.7
-            }
-          })
+        const aiResult = await callOpenAIApi(prompt, "brand_response", responseSchema, {
+          title: "AI 카피 작성 중...",
+          subtitle: `키워드 '${keyword}' 바탕으로 감성 문구를 짓고 있습니다.`
         });
-
-        if (!response.ok) {
-          throw new Error("API 요청 실패");
-        }
-
-        const resData = await response.json();
-        const aiResult = JSON.parse(resData.candidates[0].content.parts[0].text);
 
         saveIntroBackup();
 
@@ -525,9 +476,6 @@
         showToast("🎉 AI 브랜드 카피가 정상 생성되었습니다!");
       } catch (err) {
         console.error(err);
-        alert("AI 카피 생성 실패: " + err.message);
-      } finally {
-        if (loader) loader.classList.add('hidden');
       }
     }
 

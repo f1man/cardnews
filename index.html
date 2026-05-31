@@ -40,10 +40,16 @@
       </button>
 
       <!-- Theme Switcher -->
-      <div class="flex bg-[var(--app-input-bg)] p-1 rounded-lg border border-[var(--app-input-border)] text-xs transition-all">
+      <div class="flex bg-[var(--app-input-bg)] p-1 rounded-lg border border-[var(--app-input-border)] text-xs transition-all overflow-x-auto whitespace-nowrap hide-scrollbar max-w-full">
         <button onclick="setTheme('autumn')" id="btn-theme-autumn" class="px-3 py-1.5 rounded-md font-medium text-[var(--app-text-sub)] hover:text-[var(--app-text-main)] transition-all">어두운 브라운</button>
         <button onclick="setTheme('cream')" id="btn-theme-cream" class="px-3 py-1.5 rounded-md font-medium text-[var(--app-text-sub)] hover:text-[var(--app-text-main)] transition-all">따뜻한 베이지</button>
         <button onclick="setTheme('modern')" id="btn-theme-modern" class="px-3 py-1.5 rounded-md font-medium text-[var(--app-text-sub)] hover:text-[var(--app-text-main)] transition-all">미니멀 그레이</button>
+        <div class="w-px h-6 bg-[var(--app-input-border)] mx-1 self-center"></div>
+        <button onclick="setTheme('sakura')" id="btn-theme-sakura" class="px-3 py-1.5 rounded-md font-medium text-[var(--app-text-sub)] hover:text-[var(--app-text-main)] transition-all">🌸 사쿠라</button>
+        <button onclick="setTheme('midnight')" id="btn-theme-midnight" class="px-3 py-1.5 rounded-md font-medium text-[var(--app-text-sub)] hover:text-[var(--app-text-main)] transition-all">🌌 미드나잇</button>
+        <button onclick="setTheme('polaroid')" id="btn-theme-polaroid" class="px-3 py-1.5 rounded-md font-medium text-[var(--app-text-sub)] hover:text-[var(--app-text-main)] transition-all">📸 폴라로이드</button>
+        <button onclick="setTheme('minimal')" id="btn-theme-minimal" class="px-3 py-1.5 rounded-md font-medium text-[var(--app-text-sub)] hover:text-[var(--app-text-main)] transition-all">🖼️ 풀블리드</button>
+        <button onclick="setTheme('magazine')" id="btn-theme-magazine" class="px-3 py-1.5 rounded-md font-medium text-[var(--app-text-sub)] hover:text-[var(--app-text-main)] transition-all">📰 매거진</button>
       </div>
     </div>
   </header>
@@ -102,7 +108,7 @@
             <i data-lucide="sparkles" class="w-4 h-4 text-[#ef4444] animate-pulse"></i>
             <span>AI 감성 스토리 자동 완성</span>
           </h3>
-          <a href="https://aistudio.google.com/" target="_blank" class="text-[10px] text-[#ef4444]/80 hover:text-[var(--app-text-main)] transition-all flex items-center gap-0.5">
+          <a href="https://platform.openai.com/" target="_blank" class="text-[10px] text-[#ef4444]/80 hover:text-[var(--app-text-main)] transition-all flex items-center gap-0.5">
             <span>무료 API Key 받기</span>
             <i data-lucide="external-link" class="w-2.5 h-2.5"></i>
           </a>
@@ -110,9 +116,9 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="sm:col-span-2">
-            <label class="block text-[11px] text-[var(--app-text-sub)] mb-1">Gemini API Key</label>
+            <label class="block text-[11px] text-[var(--app-text-sub)] mb-1">OpenAI API Key</label>
             <div class="relative">
-              <input type="password" id="gemini-api-key" value="AIzaSyAH-ORvwMEro8drhLOUHqAOe2-mh7QEq3k" placeholder="AI Studio API 키 입력 (미입력시 데모 작동)" oninput="saveApiKey(this.value)" class="w-full bg-[var(--app-input-bg)] border border-[var(--app-input-border)] rounded-lg px-3 py-2 text-xs text-[var(--app-text-main)] focus:outline-none focus:border-[#ef4444] transition-all pr-8">
+              <input type="password" id="openai-api-key" value="" placeholder="OpenAI API 키 입력 (미입력시 데모 작동)" oninput="saveApiKey(this.value)" class="w-full bg-[var(--app-input-bg)] border border-[var(--app-input-border)] rounded-lg px-3 py-2 text-xs text-[var(--app-text-main)] focus:outline-none focus:border-[#ef4444] transition-all pr-8">
               <button onclick="toggleApiKeyVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--app-text-muted)] hover:text-[var(--app-text-main)] transition-all">
                 <i data-lucide="eye" class="w-4 h-4" id="toggle-key-eye"></i>
               </button>
@@ -120,9 +126,9 @@
           </div>
           <div>
             <label class="block text-[11px] text-[var(--app-text-sub)] mb-1">AI 모델 선택</label>
-            <select id="gemini-model" onchange="saveModel(this.value)" class="w-full bg-[var(--app-input-bg)] border border-[var(--app-input-border)] rounded-lg px-2.5 py-2 text-xs text-[var(--app-text-main)] focus:outline-none focus:border-[#ef4444] transition-all">
-              <option value="gemini-3.5-flash" selected>Gemini 3.5 Flash</option>
-              <option value="gemini-3.1-pro">Gemini 3.1 Pro</option>
+            <select id="openai-model" onchange="saveModel(this.value)" class="w-full bg-[var(--app-input-bg)] border border-[var(--app-input-border)] rounded-lg px-2.5 py-2 text-xs text-[var(--app-text-main)] focus:outline-none focus:border-[#ef4444] transition-all">
+              <option value="gpt-4o-mini">gpt-4o-mini</option>
+              <option value="gpt-4o" selected>gpt-4o</option>
             </select>
           </div>
         </div>

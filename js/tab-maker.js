@@ -459,64 +459,109 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
     }
 
     // RENDER LAYOUT STRATEGY (EDITORIAL OVERHAUL)
+    // RENDER LAYOUT STRATEGY (EDITORIAL OVERHAUL WITH 5 NEW TEMPLATES)
+    // RENDER LAYOUT STRATEGY (EDITORIAL OVERHAUL WITH 5 NEW BACKGROUNDS)
+    // RENDER LAYOUT STRATEGY (EDITORIAL OVERHAUL WITH BIG IMAGES AND TEXT)
     function renderSlideHtml(slide, index, size = '1080px', isForExport = false) {
       const pageNumStr = `${(index + 1).toString().padStart(2, '0')}/${slides.length.toString().padStart(2, '0')}`;
-      const epText = `エピソード ・ ${slide.episode || '01'}`;
+      const epText = `에피소드 ・ ${slide.episode || '01'}`;
       
-      // Determine theme text styles
-      let titleColorClass = "text-white";
-      let subColorClass = "text-[#cbb5a1]";
-      let metaColorClass = "text-[#8e7a68]";
-      let accentBorderClass = "border-[#cbb5a1]/25";
+      let titleColorClass = 'text-white';
+      let subColorClass = 'text-[#cbb5a1]';
+      let metaColorClass = 'text-[#8e7a68]';
+      let accentBorderClass = 'border-[#cbb5a1]/25';
+      
+      let frameClass = 'photo-frame shadow-2xl';
+      let tiltClassCover = 'transform -rotate-2';
+      let tiltClassFirstMeet = 'transform rotate-1';
+      let fontTitleClass = 'font-serif-kr';
+      
+      // Default Background (Blurred image)
+      let bgLayerHtml = `
+          <img class="slide-bg-blur" src="${slide.image}" crossorigin="anonymous">
+          <div class="slide-bg-gradient"></div>
+          <div class="slide-grain-overlay"></div>
+      `;
       
       if (activeTheme === 'cream') {
-        titleColorClass = "text-[#2e2520]";
-        subColorClass = "text-[#6b5e56]";
-        metaColorClass = "text-[#a0938b]";
-        accentBorderClass = "border-[#bfa38f]/30";
+        titleColorClass = 'text-[#2e2520]'; subColorClass = 'text-[#6b5e56]'; metaColorClass = 'text-[#a0938b]'; accentBorderClass = 'border-[#bfa38f]/30';
       } else if (activeTheme === 'modern') {
-        titleColorClass = "text-white";
-        subColorClass = "text-gray-400";
-        metaColorClass = "text-gray-500";
-        accentBorderClass = "border-gray-800";
+        titleColorClass = 'text-white'; subColorClass = 'text-gray-400'; metaColorClass = 'text-gray-500'; accentBorderClass = 'border-gray-800';
+        fontTitleClass = 'font-sans-kr font-bold tracking-tight';
+      } else if (activeTheme === 'sakura') {
+        titleColorClass = 'text-[#5a3d46]'; subColorClass = 'text-[#b78796]'; metaColorClass = 'text-[#e4b5c4]'; accentBorderClass = 'border-[#ef4444]/20';
+        frameClass = 'photo-frame shadow-xl rounded-[2.5rem] border-[4px] border-white/50 bg-white';
+        fontTitleClass = 'font-serif-kr tracking-wide';
+        bgLayerHtml = `
+          <div class="absolute inset-0 bg-gradient-to-tr from-pink-100 via-rose-50 to-red-50 z-0"></div>
+          <div class="absolute top-0 right-0 w-96 h-96 bg-pink-200/40 rounded-full blur-3xl z-0"></div>
+          <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-rose-200/30 rounded-full blur-3xl z-0"></div>
+        `;
+      } else if (activeTheme === 'midnight') {
+        titleColorClass = 'text-[#f8fafc]'; subColorClass = 'text-[#d4af37]'; metaColorClass = 'text-[#94a3b8]'; accentBorderClass = 'border-[#d4af37]/30';
+        frameClass = 'photo-frame shadow-[0_20px_50px_rgba(0,0,0,0.8)] border border-[#d4af37]/30';
+        bgLayerHtml = `
+          <div class="absolute inset-0 bg-[#0b1120] bg-gradient-to-br from-slate-900 to-black z-0"></div>
+          <div class="absolute top-[-20%] left-[-10%] w-[80%] h-[80%] bg-blue-900/20 rounded-full blur-[100px] z-0 pointer-events-none"></div>
+          <div class="absolute inset-0 opacity-20 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPjxyZWN0IHdpZHRoPSI0IiBoZWlnaHQ9IjQiIGZpbGw9Im5vbmUiLz48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iMSIgZmlsbD0id2hpdGUiLz48L3N2Zz4=')] z-0"></div>
+        `;
+      } else if (activeTheme === 'polaroid') {
+        titleColorClass = 'text-[#4a3b32]'; subColorClass = 'text-[#8b7355]'; metaColorClass = 'text-[#b0a090]'; accentBorderClass = 'border-[#8b7355]/30';
+        frameClass = 'photo-frame shadow-md border-[14px] border-b-[50px] border-[#fffff8] bg-[#fffff8]';
+        tiltClassCover = 'transform -rotate-6'; tiltClassFirstMeet = 'transform rotate-3';
+        bgLayerHtml = `
+          <div class="absolute inset-0 bg-[#e8e4d9] z-0"></div>
+          <div class="absolute inset-0 opacity-20 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCI+PHBhdGggZD0iTTE5IDE5SDBWMGgxOXYxOXoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2Utb3BhY2l0eT0iMC4xIi8+PC9zdmc+')] z-0"></div>
+        `;
+      } else if (activeTheme === 'minimal') {
+        titleColorClass = 'text-white'; subColorClass = 'text-gray-300'; metaColorClass = 'text-gray-500'; accentBorderClass = 'border-white/20';
+        frameClass = 'hidden'; fontTitleClass = 'font-sans-kr font-light tracking-widest';
+        bgLayerHtml = `
+          <img src="${slide.image}" crossorigin="anonymous" class="absolute inset-0 w-full h-full object-cover z-0">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10 z-10"></div>
+        `;
+      } else if (activeTheme === 'magazine') {
+        titleColorClass = 'text-[#2a2624] uppercase'; subColorClass = 'text-[#70655d] font-medium'; metaColorClass = 'text-[#544d47] font-bold tracking-widest';
+        accentBorderClass = 'border-[#2a2624] border-b-[1.5px]';
+        frameClass = 'photo-frame shadow-2xl border-4 border-[#2a2624] rounded-none';
+        fontTitleClass = 'font-serif-kr font-black text-6xl tracking-tighter';
+        tiltClassCover = 'transform rotate-0'; tiltClassFirstMeet = 'transform rotate-0';
+        bgLayerHtml = `
+          <div class="absolute inset-0 bg-[#Fdfbf7] z-0"></div>
+          <div class="absolute inset-0 opacity-[0.04] bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPjxyZWN0IHdpZHRoPSI0IiBoZWlnaHQ9IjQiIGZpbGw9Im5vbmUiLz48Y2lyY2xlIGN4PSIxIiBjeT0iMSIgcj0iMSIgZmlsbD0iYmxhY2siLz48L3N2Zz4=')] z-0"></div>
+          <div class="absolute top-0 right-0 w-[55%] h-full bg-[#F5F2EA] transform -skew-x-12 translate-x-20 z-0 border-l border-[#DCD5C6] shadow-xl"></div>
+        `;
       }
 
-      // Convert line breaks to <br> for main copy (supporting both real newlines and literal \n string)
       const formattedMain = (slide.main || '').replace(/\\n/g, '<br>').replace(/\n/g, '<br>');
       const formattedSub = (slide.sub || '').replace(/\\n/g, '<br>').replace(/\n/g, '<br>');
 
-      // Layout Specific renders
       let contentHtml = '';
 
       if (slide.type === 'cover') {
-        // COVER LAYOUT: Clean full-width editorial style (Vertical metadata bar removed)
         contentHtml = `
-          <div class="h-full flex flex-col justify-between items-start">
-            <div class="w-full flex-grow flex flex-col justify-between items-start">
-              <div class="w-full flex-grow flex items-center justify-center relative py-4">
-                <!-- Tilted photo frame (resized to 52% to leave space for titles) -->
-                <div class="w-[52%] aspect-[4/5] photo-frame transform -rotate-2 relative shadow-2xl z-10">
-                  <img src="${slide.image}" class="photo-inner-img" crossorigin="anonymous">
+          <div class="h-full flex flex-col justify-between items-start px-4">
+            <div class="w-full flex-grow flex flex-col justify-between items-center">
+              <div class="w-full flex-grow flex items-center justify-center relative py-6">
+                <div class="w-[85%] aspect-square ${frameClass} ${tiltClassCover} relative z-10 overflow-hidden">
+                  <img src="${slide.image}" class="photo-inner-img object-cover w-full h-full" crossorigin="anonymous">
                 </div>
-                <!-- Overlapping small decorative label -->
-                <div class="absolute right-[20%] top-[10%] bg-[#ef4444] text-white font-serif-jp font-bold text-xs px-2.5 py-1 rounded shadow-md z-20 tracking-wider">
+                <div class="${activeTheme === 'minimal' ? 'hidden' : 'absolute'} right-[10%] top-[5%] bg-[#ef4444] text-white font-serif-jp font-bold text-lg px-4 py-1.5 rounded shadow-md z-20 tracking-wider">
                   人図鑑
                 </div>
               </div>
               
-              <!-- Large overlap title -->
-              <div class="w-full mt-2 mb-2 z-20">
-                <h2 class="text-[48px] font-bold font-serif-kr tracking-tight leading-[1.25] mb-3.5 ${titleColorClass} text-glow">
+              <div class="w-full mt-4 mb-4 z-20 text-${activeTheme === 'polaroid' ? 'center' : 'left'} px-6">
+                <h2 class="text-[64px] ${fontTitleClass} leading-[1.15] mb-4 ${titleColorClass} text-glow break-keep line-clamp-3">
                   ${formattedMain || '사람도감 이야기'}
                 </h2>
-                <p class="text-[21px] font-sans-jp font-light tracking-wide leading-relaxed ${subColorClass}">
+                <p class="text-[28px] font-sans-jp font-light tracking-wide leading-relaxed ${subColorClass} break-keep line-clamp-5">
                   ${formattedSub || '이야기를 시작합니다'}
                 </p>
               </div>
             </div>
             
-            <!-- Bottom metadata -->
-            <div class="w-full flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+            <div class="w-full flex justify-between items-center border-t ${accentBorderClass} pt-5 pb-2 text-[15px] font-sans-kr ${metaColorClass} z-20 px-4">
               <span>사람도감 VOL.${slide.episode}</span>
               <span>${slide.place || '잠실새내'}</span>
             </div>
@@ -524,33 +569,29 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
         `;
       } 
       else if (slide.type === 'first_meet') {
-        // FIRST MEET LAYOUT: Asymmetrical magazine intro split
         contentHtml = `
-          <div class="h-full flex flex-col justify-between">
-            <div class="flex justify-between items-center text-[13px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pb-3">
+          <div class="h-full flex flex-col justify-between z-20 px-4">
+            <div class="flex justify-between items-center text-[15px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pt-2 pb-4 px-4">
               <span>${epText}</span>
               <span class="tracking-widest uppercase font-sans-kr">01 / FIRST MEET</span>
             </div>
 
-            <!-- Split Column content -->
-            <div class="flex-grow flex items-center gap-10 my-4">
-              <!-- Left side: Text column -->
-              <div class="w-[50%] flex flex-col justify-center">
-                <span class="text-[64px] font-serif-kr text-[#ef4444]/20 leading-none mb-2 font-bold select-none">01</span>
-                <h2 class="text-[38px] font-bold font-serif-kr leading-snug mb-4 ${titleColorClass} text-glow">
+            <div class="flex-grow flex flex-col items-center justify-center gap-6 my-6">
+              <div class="w-[85%] aspect-[4/3] ${frameClass} ${tiltClassFirstMeet} overflow-hidden shadow-2xl">
+                <img src="${slide.image}" class="photo-inner-img object-cover w-full h-full" crossorigin="anonymous">
+              </div>
+              <div class="w-[90%] flex flex-col justify-center text-center mt-4">
+                <span class="text-[72px] font-serif-kr text-[#ef4444]/20 leading-none mb-2 font-bold select-none">01</span>
+                <h2 class="text-[44px] ${fontTitleClass} leading-snug mb-4 ${titleColorClass} text-glow break-keep line-clamp-3">
                   ${formattedMain}
                 </h2>
-                <p class="text-[19px] font-sans-jp font-light leading-relaxed ${subColorClass}">
+                <p class="text-[24px] font-sans-jp font-light leading-relaxed ${subColorClass} break-keep line-clamp-5">
                   ${formattedSub}
                 </p>
               </div>
-              <!-- Right side: Tall snap image -->
-              <div class="w-[50%] aspect-[3/4] photo-frame transform rotate-1 shadow-xl">
-                <img src="${slide.image}" class="photo-inner-img" crossorigin="anonymous">
-              </div>
             </div>
 
-            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-5 pb-2 text-[15px] font-sans-kr ${metaColorClass} px-4">
               <span>KJ KAKEHASHI 사람도감</span>
               <span>${pageNumStr}</span>
             </div>
@@ -558,41 +599,38 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
         `;
       }
       else if (slide.type === 'place' || slide.type === 'place1' || slide.type === 'place2') {
-        // PLACE LAYOUT: Postcard 스냅 앤 맵 (Asymmetric overlap style)
         contentHtml = `
-          <div class="h-full flex flex-col justify-between">
-            <div class="flex justify-between items-center text-[13px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pb-3">
+          <div class="h-full flex flex-col justify-between z-20 px-4">
+            <div class="flex justify-between items-center text-[15px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pt-2 pb-4 px-4">
               <span>${epText}</span>
               <span class="tracking-widest uppercase font-sans-kr">${slide.type === 'place2' ? '03 / LOCAL PLACE 2' : '02 / LOCAL PLACE 1'}</span>
             </div>
             
-            <div class="flex-grow flex flex-col justify-center relative my-4">
-              <!-- Tilted Landscape Image shifted right -->
-              <div class="w-[85%] aspect-[16/10] photo-frame ml-auto transform -rotate-1 shadow-lg relative z-10">
-                <img src="${slide.image}" class="photo-inner-img" crossorigin="anonymous">
-                <div class="absolute bottom-3 left-4 bg-black/60 px-2.5 py-0.5 text-[10px] text-white font-sans rounded">
+            <div class="flex-grow flex flex-col items-center relative my-6 w-full">
+              <div class="w-[95%] aspect-[16/11] ${frameClass} transform -rotate-1 relative z-10 overflow-hidden shadow-2xl">
+                <img src="${slide.image}" class="photo-inner-img object-cover w-full h-full" crossorigin="anonymous">
+                <div class="${activeTheme === 'minimal' ? 'hidden' : 'absolute'} bottom-4 left-4 bg-black/60 px-3 py-1 text-[13px] text-white font-sans rounded">
                   SNAP NO.${slide.type === 'place2' ? '03' : '02'}
                 </div>
               </div>
               
-              <!-- Asymmetric Overlapping Text Block in bottom-left -->
-              <div class="absolute left-0 bottom-2 w-[65%] bg-[var(--card-bg)] border ${accentBorderClass} p-5 rounded-xl shadow-2xl z-20 transform translate-y-1">
-                <div class="mb-2">
-                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#ef4444]/10 text-[#ef4444] border border-[#ef4444]/20 inline-flex items-center gap-1 font-sans-kr whitespace-nowrap max-w-full">
-                    <i data-lucide="map-pin" class="w-3 h-3 flex-shrink-0"></i>
+              <div class="absolute -bottom-4 w-[88%] bg-[var(--card-bg)] border ${accentBorderClass} p-8 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.3)] z-20 transform ${activeTheme === 'minimal' ? 'bg-black/70 border-none backdrop-blur-md' : ''}">
+                <div class="mb-3">
+                  <span class="text-[14px] font-bold px-3 py-1.5 rounded-full bg-[#ef4444]/10 text-[#ef4444] border border-[#ef4444]/20 inline-flex items-center gap-1.5 font-sans-kr whitespace-nowrap max-w-full">
+                    <i data-lucide="map-pin" class="w-4 h-4 flex-shrink-0"></i>
                     <span class="truncate">${slide.place || '장소'}</span>
                   </span>
                 </div>
-                <h2 class="text-[32px] font-bold font-serif-kr leading-snug mb-2 ${titleColorClass}">
+                <h2 class="text-[44px] ${fontTitleClass} leading-tight mb-4 ${titleColorClass} break-keep line-clamp-3">
                   ${formattedMain}
                 </h2>
-                <p class="text-[18px] font-sans-jp font-light leading-normal ${subColorClass}">
+                <p class="text-[24px] font-sans-jp font-light leading-relaxed ${subColorClass} break-keep line-clamp-5">
                   ${formattedSub}
                 </p>
               </div>
             </div>
 
-            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-5 pb-2 text-[15px] font-sans-kr ${metaColorClass} px-4">
               <span>KJ KAKEHASHI 사람도감</span>
               <span>${pageNumStr}</span>
             </div>
@@ -600,34 +638,31 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
         `;
       }
       else if (slide.type === 'dialogue') {
-        // DIALOGUE LAYOUT: Elegant book dialogue with mini polaroid detail
         contentHtml = `
-          <div class="h-full flex flex-col justify-between">
-            <div class="flex justify-between items-center text-[13px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pb-3">
+          <div class="h-full flex flex-col justify-between z-20 px-4">
+            <div class="flex justify-between items-center text-[15px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pt-2 pb-4 px-4">
               <span>${epText}</span>
               <span class="tracking-widest uppercase font-sans-kr">04 / CONVERSATION</span>
             </div>
 
-            <div class="flex-grow flex items-center gap-6 my-4">
-              <!-- Left side: Dialogue text -->
-              <div class="flex-grow flex flex-col justify-center">
-                <span class="text-[64px] font-serif-kr text-[#ef4444]/35 leading-none h-6 block">- “</span>
-                <h2 class="text-[32px] font-bold font-serif-kr leading-relaxed ${titleColorClass} text-glow pl-4 mb-2">
+            <div class="flex-grow flex flex-col items-center justify-center gap-6 my-6 px-4">
+              <div class="w-[65%] aspect-square ${frameClass} transform rotate-3 flex-shrink-0 overflow-hidden mb-2 shadow-xl">
+                <img src="${slide.image}" class="photo-inner-img object-cover w-full h-full" crossorigin="anonymous">
+              </div>
+              <div class="w-full flex flex-col justify-center px-4">
+                <span class="text-[80px] font-serif-kr text-[#ef4444]/35 leading-none h-10 block mb-2">- “</span>
+                <h2 class="text-[42px] ${fontTitleClass} leading-relaxed ${titleColorClass} text-glow pl-6 mb-4 break-keep line-clamp-3">
                   ${formattedMain}
                 </h2>
-                <div class="pl-4 mt-2">
-                  <p class="text-[18px] font-sans-jp font-light italic leading-relaxed border-l-2 border-[#ef4444]/30 pl-3 ${subColorClass}">
+                <div class="pl-6 mt-2">
+                  <p class="text-[26px] font-sans-jp font-light italic leading-relaxed border-l-4 border-[#ef4444]/30 pl-5 ${subColorClass} break-keep line-clamp-5">
                     ${formattedSub}
                   </p>
                 </div>
               </div>
-              <!-- Right side: Polaroid image -->
-              <div class="w-[38%] aspect-square photo-frame transform rotate-3 flex-shrink-0 shadow-lg">
-                <img src="${slide.image}" class="photo-inner-img" crossorigin="anonymous">
-              </div>
             </div>
 
-            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-5 pb-2 text-[15px] font-sans-kr ${metaColorClass} px-4">
               <span>KJ KAKEHASHI 사람도감</span>
               <span>${pageNumStr}</span>
             </div>
@@ -635,34 +670,30 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
         `;
       }
       else if (slide.type === 'highlight') {
-        // HIGHLIGHT LAYOUT: Asymmetric paper-tape snap
         contentHtml = `
-          <div class="h-full flex flex-col justify-between">
-            <div class="flex justify-between items-center text-[13px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pb-3">
+          <div class="h-full flex flex-col justify-between z-20 px-4">
+            <div class="flex justify-between items-center text-[15px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pt-2 pb-4 px-4">
               <span>${epText}</span>
               <span class="tracking-widest uppercase font-sans-kr">05 / HIGHLIGHT MOMENT</span>
             </div>
 
-            <div class="flex-grow flex items-center gap-10 my-4">
-              <!-- Left side: Image -->
-              <div class="w-[52%] aspect-[4/5] photo-frame transform -rotate-1 shadow-2xl relative z-10">
-                <img src="${slide.image}" class="photo-inner-img" crossorigin="anonymous">
-                <!-- Tiny paper tape decor at top -->
-                <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 w-16 h-5 bg-white/10 backdrop-blur-sm border border-white/10 rotate-1"></div>
+            <div class="flex-grow flex flex-col items-center gap-6 my-6">
+              <div class="w-[88%] aspect-[4/5] ${frameClass} transform -rotate-1 relative z-10 overflow-hidden shadow-2xl">
+                <img src="${slide.image}" class="photo-inner-img object-cover w-full h-full" crossorigin="anonymous">
+                <div class="${activeTheme === 'minimal' ? 'hidden' : 'absolute'} -top-4 left-1/2 transform -translate-x-1/2 w-24 h-6 bg-white/10 backdrop-blur-sm border border-white/10 rotate-1"></div>
               </div>
-              <!-- Right side: Text details -->
-              <div class="w-[48%] flex flex-col justify-center">
-                <div class="w-8 h-[2.5px] bg-[#ef4444] mb-4"></div>
-                <h2 class="text-[34px] font-bold font-serif-kr leading-snug mb-4 ${titleColorClass} text-glow">
+              <div class="w-[90%] flex flex-col justify-center text-center mt-2">
+                <div class="w-14 h-[3px] bg-[#ef4444] mb-5 mx-auto"></div>
+                <h2 class="text-[46px] ${fontTitleClass} leading-snug mb-4 ${titleColorClass} text-glow break-keep line-clamp-3">
                   ${formattedMain}
                 </h2>
-                <p class="text-[19px] font-sans-jp font-light leading-relaxed ${subColorClass}">
+                <p class="text-[25px] font-sans-jp font-light leading-relaxed ${subColorClass} break-keep line-clamp-5">
                   ${formattedSub}
                 </p>
               </div>
             </div>
 
-            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-5 pb-2 text-[15px] font-sans-kr ${metaColorClass} px-4">
               <span>KJ KAKEHASHI 사람도감</span>
               <span>${pageNumStr}</span>
             </div>
@@ -670,31 +701,28 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
         `;
       }
       else if (slide.type === 'summary') {
-        // SUMMARY LAYOUT: Cinematic horizontal layout
         contentHtml = `
-          <div class="h-full flex flex-col justify-between">
-            <div class="flex justify-between items-center text-[13px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pb-3">
+          <div class="h-full flex flex-col justify-between z-20 px-4">
+            <div class="flex justify-between items-center text-[15px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pt-2 pb-4 px-4">
               <span>${epText}</span>
               <span class="tracking-widest uppercase font-sans-kr">06 / SUMMARY</span>
             </div>
 
-            <div class="flex-grow flex flex-col justify-center gap-6 my-2">
-              <!-- Cinematic widescreen photo -->
-              <div class="w-full aspect-[21/9] photo-frame p-1 shadow-lg">
-                <img src="${slide.image}" class="photo-inner-img" crossorigin="anonymous">
+            <div class="flex-grow flex flex-col justify-center items-center gap-6 my-2">
+              <div class="w-[95%] h-[360px] ${frameClass} overflow-hidden shadow-2xl">
+                <img src="${slide.image}" class="photo-inner-img object-cover w-full h-full" crossorigin="anonymous">
               </div>
-              <!-- Text content centered -->
-              <div class="text-center px-6">
-                <h2 class="text-[32px] font-bold font-serif-kr leading-snug mb-3 ${titleColorClass}">
+              <div class="text-center px-8 w-full">
+                <h2 class="text-[42px] ${fontTitleClass} leading-snug mb-5 ${titleColorClass} break-keep line-clamp-3">
                   ${formattedMain}
                 </h2>
-                <p class="text-[19px] font-sans-jp font-light leading-relaxed ${subColorClass}">
+                <p class="text-[25px] font-sans-jp font-light leading-relaxed ${subColorClass} break-keep line-clamp-5">
                   ${formattedSub}
                 </p>
               </div>
             </div>
 
-            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-5 pb-2 text-[15px] font-sans-kr ${metaColorClass} px-4">
               <span>KJ KAKEHASHI 사람도감</span>
               <span>${pageNumStr}</span>
             </div>
@@ -702,31 +730,28 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
         `;
       }
       else if (slide.type === 'review') {
-        // REVIEW LAYOUT: Column layout spread
         contentHtml = `
-          <div class="h-full flex flex-col justify-between">
-            <div class="flex justify-between items-center text-[13px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pb-3">
+          <div class="h-full flex flex-col justify-between z-20 px-4">
+            <div class="flex justify-between items-center text-[15px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pt-2 pb-4 px-4">
               <span>${epText}</span>
               <span class="tracking-widest uppercase font-sans-kr">07 / THOUGHTS</span>
             </div>
 
-            <div class="flex-grow flex items-center gap-8 my-4">
-              <!-- Left side: Text -->
-              <div class="w-[58%] flex flex-col justify-center">
-                <h2 class="text-[32px] font-bold font-serif-kr leading-snug mb-4 ${titleColorClass} text-glow">
+            <div class="flex-grow flex flex-col items-center gap-8 my-6 px-4">
+              <div class="w-full flex flex-col justify-center text-center mt-2">
+                <h2 class="text-[46px] ${fontTitleClass} leading-snug mb-5 ${titleColorClass} text-glow break-keep line-clamp-3">
                   ${formattedMain}
                 </h2>
-                <p class="text-[18px] font-sans-jp font-light leading-relaxed ${subColorClass}">
+                <p class="text-[26px] font-sans-jp font-light leading-relaxed ${subColorClass} break-keep line-clamp-5">
                   ${formattedSub}
                 </p>
               </div>
-              <!-- Right side: Narrow portrait photo -->
-              <div class="w-[42%] aspect-[9/16] photo-frame transform rotate-1 shadow-xl">
-                <img src="${slide.image}" class="photo-inner-img" crossorigin="anonymous">
+              <div class="w-[70%] aspect-square ${frameClass} transform rotate-1 overflow-hidden shadow-xl">
+                <img src="${slide.image}" class="photo-inner-img object-cover w-full h-full" crossorigin="anonymous">
               </div>
             </div>
 
-            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-5 pb-2 text-[15px] font-sans-kr ${metaColorClass} px-4">
               <span>KJ KAKEHASHI 사람도감</span>
               <span>${pageNumStr}</span>
             </div>
@@ -734,40 +759,34 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
         `;
       }
       else if (slide.type === 'japanese_quote') {
-        // WORDS OF SOUL LAYOUT: Combined Quote Slide (Calligraphy board style with a Red seal)
         contentHtml = `
-          <div class="h-full flex flex-col justify-between">
-            <div class="flex justify-between items-center text-[13px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pb-3">
+          <div class="h-full flex flex-col justify-between z-20 px-4">
+            <div class="flex justify-between items-center text-[15px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} pt-2 pb-4 px-4">
               <span>${epText}</span>
               <span class="tracking-widest uppercase font-sans-kr">08 / WORDS OF SOUL</span>
             </div>
 
-            <!-- Poster Board -->
-            <div class="my-auto relative px-10 py-12 rounded-2xl bg-[var(--card-bg)]/40 border ${accentBorderClass} backdrop-blur-md shadow-2xl flex flex-col items-center text-center overflow-hidden">
-              <!-- Red Seal (낙관 인장) representing connection/kizuna -->
-              <div class="absolute right-6 top-6 w-12 h-12 rounded-full border-2 border-red-500/70 flex items-center justify-center text-red-500/70 font-serif-jp font-bold text-lg select-none rotate-6" style="background-color: rgba(239, 68, 68, 0.05); box-shadow: inset 0 0 8px rgba(239, 68, 68, 0.1);">
+            <div class="my-auto relative px-12 py-16 rounded-3xl bg-[var(--card-bg)]/50 border ${accentBorderClass} backdrop-blur-md shadow-2xl flex flex-col items-center text-center overflow-hidden mx-4">
+              <div class="absolute right-8 top-8 w-14 h-14 rounded-full border-[3px] border-red-500/70 flex items-center justify-center text-red-500/70 font-serif-jp font-bold text-xl select-none rotate-6" style="background-color: rgba(239, 68, 68, 0.05); box-shadow: inset 0 0 10px rgba(239, 68, 68, 0.1);">
                 絆
               </div>
 
-              <i data-lucide="quote" class="w-8 h-8 text-[#ef4444]/60 mb-6"></i>
+              <i data-lucide="quote" class="w-10 h-10 text-[#ef4444]/60 mb-8"></i>
 
-              <!-- Japanese original -->
-              <h2 class="text-[34px] font-bold font-serif-jp leading-relaxed tracking-wider mb-6 text-white text-glow">
+              <h2 class="text-[44px] font-bold font-serif-jp leading-relaxed tracking-wider mb-8 text-white text-glow break-keep line-clamp-3">
                 ${formattedSub}
               </h2>
 
-              <!-- Divider -->
-              <div class="w-16 h-[1px] bg-[#ef4444]/40 mb-6"></div>
+              <div class="w-20 h-[2px] bg-[#ef4444]/40 mb-8"></div>
 
-              <!-- Korean Translation -->
-              <p class="text-[22px] font-serif-kr font-medium ${subColorClass} leading-relaxed">
+              <p class="text-[30px] font-serif-kr font-medium ${subColorClass} leading-relaxed break-keep line-clamp-5">
                 ${formattedMain}
               </p>
 
-              ${slide.quote ? `<p class="text-[12px] ${metaColorClass} mt-6 italic font-sans-kr">— ${slide.quote}</p>` : ''}
+              ${slide.quote ? `<p class="text-[16px] ${metaColorClass} mt-8 italic font-sans-kr break-keep line-clamp-5">— ${slide.quote}</p>` : ''}
             </div>
 
-            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+            <div class="flex justify-between items-center border-t ${accentBorderClass} pt-5 pb-2 text-[15px] font-sans-kr ${metaColorClass} px-4">
               <span>KJ KAKEHASHI 사람도감</span>
               <span>${pageNumStr}</span>
             </div>
@@ -775,37 +794,34 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
         `;
       }
       else if (slide.type === 'next') {
-        // NEXT STORY LAYOUT: Save incentive with central circular snapshot
         contentHtml = `
-          <div class="h-full flex flex-col justify-between items-center text-center">
-            <div class="flex items-center gap-2 text-[13px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} w-full pb-3 justify-between">
+          <div class="h-full flex flex-col justify-between items-center text-center z-20 px-4">
+            <div class="flex items-center gap-2 text-[15px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} w-full pt-2 pb-4 justify-between px-4">
               <span>개인 에피소드 ・ ${slide.episode}</span>
               <span class="tracking-widest">09 / TO BE CONTINUED</span>
             </div>
 
-            <!-- Central circle image with custom accent border -->
-            <div class="my-auto flex flex-col items-center gap-6">
-              <div class="w-36 h-36 rounded-full overflow-hidden border-2 border-[var(--accent-color)] p-1 shadow-xl">
+            <div class="my-auto flex flex-col items-center gap-8">
+              <div class="w-48 h-48 rounded-full overflow-hidden border-[3px] border-[var(--accent-color)] p-1.5 shadow-2xl">
                 <img src="${slide.image}" class="w-full h-full object-cover rounded-full" crossorigin="anonymous">
               </div>
 
-              <div>
-                <h2 class="text-[38px] font-bold font-serif-kr leading-snug mb-3 ${titleColorClass}">
+              <div class="px-6">
+                <h2 class="text-[48px] ${fontTitleClass} leading-snug mb-4 ${titleColorClass} break-keep line-clamp-3">
                   ${formattedMain}
                 </h2>
-                <p class="text-[19px] font-sans-jp font-light leading-relaxed ${subColorClass}">
+                <p class="text-[25px] font-sans-jp font-light leading-relaxed ${subColorClass} break-keep line-clamp-5">
                   ${formattedSub}
                 </p>
               </div>
 
-              <!-- Bookmark save banner -->
-              <div class="flex items-center gap-2.5 bg-[#ef4444]/10 border border-[#ef4444]/25 px-5 py-2 rounded-full text-[13px] font-medium text-[#ef4444] transition-all hover:scale-105">
-                <i data-lucide="bookmark" class="w-3.5 h-3.5 fill-[#ef4444]"></i>
+              <div class="flex items-center gap-3 bg-[#ef4444]/10 border border-[#ef4444]/25 px-6 py-3 rounded-full text-[15px] font-medium text-[#ef4444] transition-all hover:scale-105 mt-4">
+                <i data-lucide="bookmark" class="w-4 h-4 fill-[#ef4444]"></i>
                 <span>이 이야기를 저장하고 다음에 다시 꺼내보세요</span>
               </div>
             </div>
 
-            <div class="w-full flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+            <div class="w-full flex justify-between items-center border-t ${accentBorderClass} pt-5 pb-2 text-[15px] font-sans-kr ${metaColorClass} px-4">
               <span>KJ KAKEHASHI 사람도감</span>
               <span>${pageNumStr}</span>
             </div>
@@ -813,40 +829,36 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
         `;
       }
       else if (slide.type === 'cta') {
-        // CTA LAYOUT: Back cover brand editorial layout
         contentHtml = `
-          <div class="h-full flex flex-col justify-between items-center text-center">
-            <div class="flex items-center gap-2 text-[13px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} w-full pb-3 justify-between">
+          <div class="h-full flex flex-col justify-between items-center text-center z-20 px-4">
+            <div class="flex items-center gap-2 text-[15px] font-serif-jp ${metaColorClass} border-b ${accentBorderClass} w-full pt-2 pb-4 justify-between px-4">
               <span>에피소드 ・ ${slide.episode}</span>
               <span class="tracking-widest">10 / JOIN US</span>
             </div>
 
-            <div class="my-auto flex flex-col items-center gap-6">
-              <!-- Brand Emblem -->
-              <div class="w-20 h-20 rounded-2xl overflow-hidden shadow-xl flex items-center justify-center bg-[var(--card-bg)] border ${accentBorderClass}">
-                <img src="${LOGO_BASE64}" class="w-full h-full object-cover" alt="KJ Kakehashi Logo">
+            <div class="my-auto flex flex-col items-center gap-8">
+              <div class="w-28 h-28 rounded-3xl overflow-hidden shadow-2xl flex items-center justify-center bg-[var(--card-bg)] border-2 ${accentBorderClass}">
+                <img src="${LOGO_BASE64}" class="w-full h-full object-cover p-2" alt="KJ Kakehashi Logo">
               </div>
 
-              <div>
-                <h2 class="text-[40px] font-bold font-serif-kr tracking-wide mb-3 ${titleColorClass}">
+              <div class="px-6">
+                <h2 class="text-[52px] ${fontTitleClass} tracking-wide mb-4 ${titleColorClass} break-keep line-clamp-3">
                   ${formattedMain}
                 </h2>
-                <div class="w-10 h-[1.5px] bg-[#ef4444] mx-auto my-4"></div>
-                <p class="text-[20px] font-sans-jp font-light tracking-widest ${subColorClass} leading-relaxed">
+                <div class="w-12 h-[2px] bg-[#ef4444] mx-auto my-5"></div>
+                <p class="text-[26px] font-sans-jp font-light tracking-widest ${subColorClass} leading-relaxed break-keep line-clamp-5">
                   ${formattedSub}
                 </p>
               </div>
 
-              <!-- Contact Details Block -->
-              <div class="mt-4 bg-[#231d1a]/40 border ${accentBorderClass} px-6 py-3 rounded-xl flex items-center gap-3 text-[14px] font-bold text-[#ef4444]">
-                <i data-lucide="instagram" class="w-4 h-4"></i>
+              <div class="mt-6 bg-[#231d1a]/40 border ${accentBorderClass} px-8 py-4 rounded-2xl flex items-center gap-3 text-[16px] font-bold text-[#ef4444] shadow-lg">
+                <i data-lucide="instagram" class="w-5 h-5"></i>
                 <span>@kj.kakehasi</span>
-                <span class="text-white/20">|</span>
+                <span class="text-white/20 mx-1">|</span>
                 <span class="text-white/70 font-sans-kr font-medium">한일교류 아카이브</span>
               </div>
 
-              <!-- Hashtags Block -->
-              <div class="mt-4 flex flex-wrap justify-center gap-x-3 gap-y-1 max-w-sm text-[13px] font-sans font-light tracking-wide ${metaColorClass} opacity-85">
+              <div class="mt-6 flex flex-wrap justify-center gap-x-3 gap-y-2 max-w-lg text-[15px] font-sans font-light tracking-wide ${metaColorClass} opacity-85">
                 <span>#一人旅</span>
                 <span>#旅の出会い</span>
                 <span>#旅行の思い出</span>
@@ -861,7 +873,7 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
               </div>
             </div>
 
-            <div class="w-full flex justify-between items-center border-t ${accentBorderClass} pt-4 text-[13px] font-sans-kr ${metaColorClass}">
+            <div class="w-full flex justify-between items-center border-t ${accentBorderClass} pt-5 pb-2 text-[15px] font-sans-kr ${metaColorClass} px-4">
               <span>KJ KAKEHASHI 사람도감</span>
               <span>${pageNumStr}</span>
             </div>
@@ -870,15 +882,9 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
       }
 
       return `
-        <div class="slide-render-container theme-${activeTheme} w-full h-full relative" style="width: ${size}; height: ${size};">
-          <!-- Background Blur layer -->
-          <img class="slide-bg-blur" src="${slide.image}" crossorigin="anonymous">
-          <!-- Dark Brown or Light Beige blend overlay -->
-          <div class="slide-bg-gradient"></div>
-          <!-- Fine paper grain texture overlay -->
-          <div class="slide-grain-overlay"></div>
-          <!-- Content Layer -->
-          <div class="slide-content-layer">
+        <div class="slide-render-container theme-${activeTheme} w-full h-full relative" style="width: 1080px; height: 1350px; overflow: hidden;">
+          ${bgLayerHtml}
+          <div class="slide-content-layer z-20 h-full relative">
             ${contentHtml}
           </div>
         </div>
@@ -899,17 +905,17 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
         exportContainer.style.left = '-9999px';
         exportContainer.style.top = '-9999px';
         exportContainer.style.width = '1080px';
-        exportContainer.style.height = '1080px';
+        exportContainer.style.height = '1350px';
         document.body.appendChild(exportContainer);
 
         exportContainer.innerHTML = renderSlideHtml(activeSlide, activeIndex, '1080px', true);
 
         // Wait for rendering
-        await new Promise(resolve => setTimeout(resolve, 800));
+        await safeRenderDelay(exportContainer, 800);
         
         const dataUrl = await htmlToImage.toPng(exportContainer.firstElementChild, {
           width: 1080,
-          height: 1080,
+          height: 1350,
           pixelRatio: 1.5,
           cacheBust: true,
           skipFonts: true
@@ -917,211 +923,56 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
 
         // Trigger native download
         const link = document.createElement('a');
-        link.download = `KJ_PersonStory_Vol${episodeGlobal}_Card${(activeIndex + 1).toString().padStart(2, '0')}.png`;
+        link.download = `KJ_PersonStory_Vol${episodeGlobal || '01'}_Card${(activeIndex + 1).toString().padStart(2, '0')}.png`;
         link.href = dataUrl;
         link.click();
 
         document.body.removeChild(exportContainer);
       } catch (err) {
         console.error("Single download error:", err);
-        alert("이미지 변환 중 오류가 발생했습니다: " + err.message);
-      } finally {
-        loader.classList.add('hidden');
+        alert("이미지 변환 중 오류가 발생했습니다.");
       }
     }
-
-    // DOWNLOAD ALL SLIDES AS ZIP
-    async function downloadAllAsZip() {
-      const loader = document.getElementById('export-loader');
-      document.getElementById('loader-title').innerText = "인스타 카드뉴스 ZIP 패키지 빌드 중...";
-      document.getElementById('loader-subtitle').innerText = "슬라이드 11장을 차례대로 고화질 렌더링하고 있습니다.";
-      loader.classList.remove('hidden');
-
-      try {
-        const zip = new JSZip();
-        const exportContainer = document.createElement('div');
-        exportContainer.style.position = 'absolute';
-        exportContainer.style.left = '-9999px';
-        exportContainer.style.top = '-9999px';
-        exportContainer.style.width = '1080px';
-        exportContainer.style.height = '1080px';
-        document.body.appendChild(exportContainer);
-
-        // Loop through all 10 slides
-        for (let i = 0; i < slides.length; i++) {
-          document.getElementById('loader-subtitle').innerText = `슬라이드 ${i + 1} / ${slides.length} 렌더링 중...`;
-          
-          exportContainer.innerHTML = renderSlideHtml(slides[i], i, '1080px', true);
-          
-          await new Promise(resolve => setTimeout(resolve, 800));
-
-          const dataUrl = await htmlToImage.toPng(exportContainer.firstElementChild, {
-            width: 1080,
-            height: 1080,
-            pixelRatio: 1.5,
-            cacheBust: true,
-            skipFonts: true
-          });
-
-          // Extract base64 details
-          const base64Data = dataUrl.replace(/^data:image\/(png|jpg|webp);base64,/, "");
-          zip.file(`card_${(i + 1).toString().padStart(2, '0')}.png`, base64Data, { base64: true });
-        }
-
-        document.body.removeChild(exportContainer);
-
-        // Compress and trigger download
-        document.getElementById('loader-subtitle').innerText = "ZIP 압축 파일을 다운로드하고 있습니다...";
-        const blobContent = await zip.generateAsync({ type: "blob" });
-        
-        const link = document.createElement('a');
-        link.download = `KJ_Kakehashi_PersonStory_Vol${episodeGlobal}_All.zip`;
-        link.href = URL.createObjectURL(blobContent);
-        link.click();
-      } catch (err) {
-        console.error("ZIP download error:", err);
-        alert("ZIP 압축 변환 중 오류가 발생했습니다: " + err.message);
-      } finally {
-        loader.classList.add('hidden');
-      }
-    }
-
-    // Curated high-quality, CORS-friendly Unsplash images categorized by slide types
-    const CATEGORIZED_AESTHETIC_IMAGES = {
-      cover: [
-        "https://images.unsplash.com/photo-1543007630-9710e4a00a20?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1540959733332-eab4deceeaf7?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?q=80&w=800&auto=format&fit=crop"
-      ],
-      first_meet: [
-        "https://images.unsplash.com/photo-1532274402911-5a369e4c4bb5?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?q=80&w=800&auto=format&fit=crop"
-      ],
-      place: [
-        "https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1521017432531-fbd92d768814?q=80&w=800&auto=format&fit=crop"
-      ],
-      dialogue: [
-        "https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1445116572660-236099ec97a0?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1511920170033-f8396924c348?q=80&w=800&auto=format&fit=crop"
-      ],
-      highlight: [
-        "https://images.unsplash.com/photo-1581798459219-318e76aecc7b?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1522441815192-d9f04eb0615c?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1515003197210-e0cd71810b5f?q=80&w=800&auto=format&fit=crop"
-      ],
-      summary: [
-        "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?q=80&w=800&auto=format&fit=crop"
-      ],
-      review: [
-        "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=800&auto=format&fit=crop"
-      ],
-      japanese_quote: [
-        "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1528164344705-47542687000d?q=80&w=800&auto=format&fit=crop"
-      ],
-      next: [
-        "https://images.unsplash.com/photo-1488085061387-422e29b40080?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1488646953014-85cb44e25828?q=80&w=800&auto=format&fit=crop"
-      ],
-      cta: [
-        "https://images.unsplash.com/photo-152202176988-66273c2fd55f?q=80&w=800&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800&auto=format&fit=crop"
-      ]
-    };
 
     // AI STORY AUTOMATION WITH GEMINI API (structured output)
     async function generateAIStory() {
-      const apiKey = document.getElementById('gemini-api-key').value.trim();
       const roughStory = document.getElementById('ai-rough-story').value.trim();
-      const episode = document.getElementById('global-episode').value.trim() || '03';
-      const name = document.getElementById('global-name').value.trim() || '유키';
-
-      // Save preferences to localStorage
-      localStorage.setItem('global_name', name);
-      localStorage.setItem('global_episode', episode);
-
-      const loader = document.getElementById('export-loader');
-      
-      // DEMO MODE fallback if API Key is empty
-      if (!apiKey) {
-        const isTest = new URLSearchParams(window.location.search).get('test_demo_ai') === 'true';
-        if (isTest) {
-          loadDemoAiStory(name, episode);
-          return;
-        }
-        loader.classList.remove('hidden');
-        document.getElementById('loader-title').innerText = "데모 시뮬레이션 중...";
-        document.getElementById('loader-subtitle').innerText = "API 키가 제공되지 않아 데모 시나리오를 로딩하고 있습니다.";
-        
-        await new Promise(resolve => setTimeout(resolve, 1800));
-        
-        loadDemoAiStory(name, episode);
-        loader.classList.add('hidden');
-        
-        alert("💡 Gemini API Key가 입력되지 않아 데모 모드로 작동했습니다!\n\n이름: " + name + ", 에피소드: " + episode + "에 맞춰 가상의 홍대/가로수길 데이트 스토리가 생성되었습니다. Google AI Studio에서 무료 API Key를 받아 입력하시면 실제 임의의 텍스트에 기반한 AI 감성 문구 자동생성을 체험하실 수 있습니다.");
-        return;
-      }
+      const episode = document.getElementById('global-episode').value.trim() || '01';
+      const name = document.getElementById('global-name').value.trim() || '이름 미정';
 
       if (!roughStory) {
-        const isTest = new URLSearchParams(window.location.search).get('test_demo_ai') === 'true';
-        if (isTest) {
-          loadDemoAiStory(name, episode);
-          return;
-        }
-        alert("스토리 요약을 자유롭게 간단히 입력해주세요!");
+        showToast("AI 스토리를 생성할 만남 이야기를 먼저 작성해 주세요!");
         return;
       }
 
-      loader.classList.remove('hidden');
-      document.getElementById('loader-title').innerText = "Gemini AI 작가 영감 얻는 중...";
-      document.getElementById('loader-subtitle').innerText = "입력한 이야기를 각 슬라이드 구조에 맞춰 번역 및 창조하고 있습니다.";
-
-      try {
-        const modelName = document.getElementById('gemini-model').value || 'gemini-2.5-flash';
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
-        
-        // Define Gemini Structured Schema
-        const responseSchema = {
-          type: "OBJECT",
-          properties: {
-            episode: { type: "STRING" },
-            name: { type: "STRING" },
-            place: { type: "STRING" },
-            slides: {
-              type: "ARRAY",
-              description: "Must contain exactly 11 items in chronological order.",
-              items: {
-                type: "OBJECT",
-                properties: {
-                  type: { type: "STRING", description: "Must be in this exact order: cover, first_meet, place1, place2, dialogue, highlight, summary, review, japanese_quote, next, cta." },
-                  main: { type: "STRING", description: "Korean-centric text. Beautiful, emotional copywriting. Keep it concise." },
-                  sub: { type: "STRING", description: "Must be strictly in Japanese (日本語) only. A beautiful, natural Japanese translation or poetic sub-copy of the main text. Do not include any Korean." },
-                  place: { type: "STRING", description: "Local place/tag name (e.g. Cafe name)." },
-                  quote: { type: "STRING", description: "Small author signature note (only for quote slide, empty otherwise)." },
-                  imageSearchTerm: { type: "STRING", description: "A simple English search keyword for Unsplash image matching (e.g., 'seoul cafe warm', 'handshake friendship')." }
-                },
-                required: ["type", "main", "sub", "place", "quote", "imageSearchTerm"]
-              }
+      const responseSchema = {
+        type: "object",
+        properties: {
+          episode: { type: "string" },
+          name: { type: "string" },
+          place: { type: "string" },
+          slides: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                type: { type: "string", enum: ["cover", "first_meet", "place1", "place2", "dialogue", "highlight", "summary", "review", "japanese_quote", "next", "cta"] },
+                place: { type: "string" },
+                main: { type: "string" },
+                sub: { type: "string" },
+                quote: { type: "string" }
+              },
+              required: ["type", "main", "sub", "place", "quote"],
+              additionalProperties: false
             }
-          },
-          required: ["episode", "name", "place", "slides"]
-        };
+          }
+        },
+        required: ["episode", "name", "place", "slides"],
+        additionalProperties: false
+      };
 
-        const prompt = `
-        주어진 한글 만남 이야기를 분석해서, 인스타 카드뉴스 11장의 감도 높고 서정적인 시나리오로 재창조해주세요.
+      const prompt = `
+        주어진 한글 만남 이야기를 분석해서, 인스타 카드뉴스 11장의 감도 높고 서정적인 시나리오로 재창조하여 JSON 형태로 출력해주세요.
         
         [원시 이야기]
         "${roughStory}"
@@ -1147,31 +998,13 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
         9. japanese_quote: 만남/인연에 관련된 일본어 명언/격언. sub에 일본어 원문, main에 한글 번역.
         10. next: "다음 주인공을 기다립니다" 와 함께 북마크 저장을 유도하는 멘트.
         11. cta: 한일 병기 가이드라인 적용. main은 "다음엔 당신 이야기도", sub는 "여기서 시작될지도 몰라요\n여기서 始まるかもしれない" 고정.
-        `;
+      `;
 
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              responseMimeType: "application/json",
-              responseSchema: responseSchema,
-              temperature: 0.7
-            }
-          })
+      try {
+        const aiResult = await callOpenAIApi(prompt, "story_response", responseSchema, {
+          title: "AI 감성 스토리 자동 완성 중...",
+          subtitle: "입력해주신 이야기를 바탕으로 11장의 감성 카피를 생성하고 있습니다. (약 5~10초 소요)"
         });
-
-        if (!response.ok) {
-          const errData = await response.json();
-          throw new Error(errData.error?.message || "API 요청 오류");
-        }
-
-        const resData = await response.json();
-        const jsonText = resData.candidates[0].content.parts[0].text;
-        const aiResult = JSON.parse(jsonText);
 
         // Map AI response to slide format with Unsplash images
         saveBackup();
@@ -1185,8 +1018,7 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
 
         slides = aiResult.slides.map((s, i) => {
           // Map AI generated slide to a matching categorized Unsplash image
-          const imgType = (s.type === 'place1' || s.type === 'place2') ? 'place' : s.type;
-          const imageList = CATEGORIZED_AESTHETIC_IMAGES[imgType] || AESTHETIC_PRESETS;
+          const imageList = typeof CATEGORIZED_AESTHETIC_IMAGES !== 'undefined' && CATEGORIZED_AESTHETIC_IMAGES[s.type] ? CATEGORIZED_AESTHETIC_IMAGES[s.type] : AESTHETIC_PRESETS;
           const selectedImg = imageList[Math.floor(Math.random() * imageList.length)];
           return {
             type: s.type,
@@ -1199,6 +1031,30 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
           };
         });
 
+        // Update slideMeta to match the generated slides layout types
+        const typeToName = {
+          'cover': 'Cover',
+          'first_meet': '첫만남',
+          'place1': '첫번째 장소',
+          'place2': '두번째 장소',
+          'dialogue': '대화',
+          'highlight': '인상적 순간',
+          'summary': '한줄 에피소드',
+          'review': '후기',
+          'japanese_quote': '감성 명언',
+          'next': '다음 이야기',
+          'cta': 'CTA'
+        };
+        
+        slideMeta.length = 0;
+        slides.forEach((s, idx) => {
+          slideMeta.push({
+            num: (idx + 1).toString().padStart(2, '0'),
+            name: typeToName[s.type] || '일반',
+            langRule: '한국어 본문 / 일본어 서브'
+          });
+        });
+
         // Done
         activeIndex = 0;
         selectSlide(0);
@@ -1206,12 +1062,8 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
 
       } catch (err) {
         console.error("AI Generation error:", err);
-        alert("AI 생성 중 오류가 발생했습니다:\n" + err.message + "\n\n(API Key가 올바른지 또는 인터넷 연결 상태를 확인해주세요.)");
-      } finally {
-        loader.classList.add('hidden');
       }
     }
-
     // Dynamic AI Demo Loader
     function loadDemoAiStory(name, episode) {
       episodeGlobal = episode;
@@ -1388,12 +1240,7 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
       }
 
       // Read existing archive
-      let archive = [];
-      try {
-        archive = JSON.parse(localStorage.getItem('kj_stories_archive')) || [];
-      } catch (e) {
-        archive = [];
-      }
+      let archive = safeStorageLoad('kj_stories_archive', []);
 
       // Generate title
       const title = `EP.${episode || '00'} - ${name} (${place || '미정'})`;
@@ -1421,7 +1268,7 @@ const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABqsAAAOkCAIAA
         archive.unshift(newStory); // Add to the top of the list
       }
 
-      localStorage.setItem('kj_stories_archive', JSON.stringify(archive));
+      safeStorageSave('kj_stories_archive', archive);
       renderArchiveList(); // Refresh list immediately!
 
       alert(`💾 "${title}" 스토리가 보관함에 성공적으로 저장되었습니다!`);
@@ -1433,12 +1280,7 @@ function renderArchiveList() {
       if (!container) return;
       container.innerHTML = '';
 
-      let archive = [];
-      try {
-        archive = JSON.parse(localStorage.getItem('kj_stories_archive')) || [];
-      } catch (e) {
-        archive = [];
-      }
+      let archive = safeStorageLoad('kj_stories_archive', []);
 
       if (archive.length === 0) {
         container.innerHTML = `
@@ -1482,12 +1324,7 @@ function renderArchiveList() {
     // Load story from archive to editor
     function loadStoryFromArchive(id) {
       saveBackup();
-      let archive = [];
-      try {
-        archive = JSON.parse(localStorage.getItem('kj_stories_archive')) || [];
-      } catch (e) {
-        archive = [];
-      }
+      let archive = safeStorageLoad('kj_stories_archive', []);
       
       const story = archive.find(s => s.id === id);
       if (!story) return;
@@ -1539,15 +1376,10 @@ function renderArchiveList() {
     // Delete story from archive
     function deleteStoryFromArchive(id) {
       if (!confirm("정말 이 스토리를 삭제하시겠습니까?")) return;
-      let archive = [];
-      try {
-        archive = JSON.parse(localStorage.getItem('kj_stories_archive')) || [];
-      } catch (e) {
-        archive = [];
-      }
+      let archive = safeStorageLoad('kj_stories_archive', []);
       
       archive = archive.filter(s => s.id !== id);
-      localStorage.setItem('kj_stories_archive', JSON.stringify(archive));
+      safeStorageSave('kj_stories_archive', archive);
       renderArchiveList();
       showToast("삭제되었습니다.");
     }

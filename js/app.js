@@ -369,9 +369,9 @@
 
     // Save/Load localStorage
     function loadSavedSettings() {
-      const savedKey = localStorage.getItem('gemini_api_key') || 'AIzaSyAH-ORvwMEro8drhLOUHqAOe2-mh7QEq3k';
+      const savedKey = localStorage.getItem('openai_api_key') || '';
       if (savedKey) {
-        document.getElementById('gemini-api-key').value = savedKey;
+        document.getElementById('openai-api-key').value = savedKey;
       }
       
       const savedEpisode = localStorage.getItem('global_episode') || '03';
@@ -386,21 +386,20 @@
       document.getElementById('global-place').value = savedPlace;
       placeGlobal = savedPlace;
 
-      const savedModel = localStorage.getItem('gemini_model') || 'gemini-3.5-flash';
-      const modelSelect = document.getElementById('gemini-model');
+      const savedModel = localStorage.getItem('openai_model') || 'gpt-4o-mini';
+      const modelSelect = document.getElementById('openai-model');
       if (modelSelect) {
         if ([...modelSelect.options].some(opt => opt.value === savedModel)) {
           modelSelect.value = savedModel;
         } else {
-          modelSelect.value = 'gemini-3.5-flash';
+          modelSelect.value = 'gpt-4o-mini';
         }
       }
 
       // Check if draft exists and load it
-      const savedDraft = localStorage.getItem('kj_current_story_draft');
-      if (savedDraft) {
+      const draft = safeStorageLoad('kj_current_story_draft', null);
+      if (draft) {
         try {
-          const draft = JSON.parse(savedDraft);
           if (draft.slides && draft.slides.length > 0) {
             slides = draft.slides;
             activeIndex = draft.activeIndex || 0;
@@ -480,7 +479,7 @@
     }
 
     function saveModel(value) {
-      localStorage.setItem('gemini_model', value);
+      localStorage.setItem('openai_model', value);
     }
 
     function toggleAppTheme() {
@@ -502,11 +501,11 @@
     }
 
     function saveApiKey(value) {
-      localStorage.setItem('gemini_api_key', value.trim());
+      localStorage.setItem('openai_api_key', value.trim());
     }
 
     function toggleApiKeyVisibility() {
-      const keyInput = document.getElementById('gemini-api-key');
+      const keyInput = document.getElementById('openai-api-key');
       const eyeIcon = document.getElementById('toggle-key-eye');
       if (keyInput.type === 'password') {
         keyInput.type = 'text';
@@ -604,7 +603,7 @@
         activeIndex: activeIndex,
         activeTheme: activeTheme
       };
-      localStorage.setItem('kj_current_story_draft', JSON.stringify(draft));
+      safeStorageSave('kj_current_story_draft', draft);
       
       const indicator = document.getElementById('auto-save-indicator');
       if (indicator) {
@@ -637,13 +636,114 @@
       }, 2500);
     }
 
+    // Safe LocalStorage Wrappers
+    function safeStorageLoad(key, defaultValue) {
+      try {
+        const item = localStorage.getItem(key);
+        return item ? JSON.parse(item) : defaultValue;
+      } catch (e) {
+        console.warn(`[SafeStorage] Failed to parse key: ${key}. Returning default.`, e);
+        return defaultValue;
+      }
+    }
+
+    function safeStorageSave(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch (e) {
+        console.error(`[SafeStorage] Failed to save key: ${key}. Storage might be full.`, e);
+        showToast("저장 공간이 부족하거나 오류가 발생하여 저장하지 못했습니다.");
+      }
+    }
+
+    
+    // Safe Rendering Delay for HTML-to-Image (Ensures Paint & Image Load)
+    async function safeRenderDelay(container, minDelay = 600) {
+      // Wait for all images inside container to load
+      const images = Array.from(container.querySelectorAll('img'));
+      const promises = images.map(img => {
+        if (img.complete) return Promise.resolve();
+        return new Promise((resolve) => {
+          img.onload = resolve;
+          img.onerror = resolve; // Continue even if error
+          setTimeout(resolve, 3000); // Max wait per image
+        });
+      });
+      await Promise.all(promises);
+
+      // Force browser to paint by yielding to requestAnimationFrame twice
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      
+      // Additional safety delay
+      await new Promise(resolve => setTimeout(resolve, minDelay));
+    }
+
+    // Centralized OpenAI API Call Function
+    async function callOpenAIApi(prompt, schemaName, schema, loaderTexts) {
+      const apiKey = document.getElementById('openai-api-key').value.trim();
+      if (!apiKey) {
+        showToast("OpenAI API Key를 상단 설정에서 먼저 입력해주세요!");
+        throw new Error("API Key missing");
+      }
+
+      const loader = document.getElementById('export-loader');
+      if (loader && loaderTexts) {
+        document.getElementById('loader-title').innerText = loaderTexts.title || "AI 작업 중...";
+        document.getElementById('loader-subtitle').innerText = loaderTexts.subtitle || "요청을 처리하고 있습니다.";
+        loader.classList.remove('hidden');
+      }
+
+      try {
+        const modelName = document.getElementById('openai-model').value || 'gpt-4o';
+        const url = `https://api.openai.com/v1/chat/completions`;
+
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: modelName,
+            messages: [{ role: "user", content: prompt }],
+            response_format: {
+              type: "json_schema",
+              json_schema: {
+                name: schemaName,
+                strict: true,
+                schema: schema
+              }
+            },
+            temperature: 0.7
+          })
+        });
+
+        if (!response.ok) {
+          const errBody = await response.text();
+          console.error("OpenAI API Error:", errBody);
+          showToast(`API 요청 실패 (${response.status}): 잠시 후 다시 시도해주세요.`);
+          throw new Error(`API error ${response.status}`);
+        }
+
+        const resData = await response.json();
+        return JSON.parse(resData.choices[0].message.content);
+      } catch (err) {
+        console.error("callOpenAIApi Error:", err);
+        showToast("AI 응답을 가져오는 중 오류가 발생했습니다.");
+        throw err;
+      } finally {
+        if (loader) loader.classList.add('hidden');
+      }
+    }
+
     // Theme Switcher
     function setTheme(theme) {
       activeTheme = theme;
       
       // Update Buttons highlight
-      ['autumn', 'cream', 'modern'].forEach(t => {
+      ['autumn', 'cream', 'modern', 'sakura', 'midnight', 'polaroid', 'minimal', 'magazine'].forEach(t => {
         const btn = document.getElementById(`btn-theme-${t}`);
+        if (!btn) return;
         if (t === theme) {
           btn.classList.add('bg-[#ef4444]', 'text-white');
           btn.classList.remove('text-[var(--app-text-sub)]', 'text-[var(--app-text-main)]');

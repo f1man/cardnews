@@ -249,12 +249,7 @@
         alert("보관할 가게의 이름을 작성해 주세요!");
         return;
       }
-      let archive = [];
-      try {
-        archive = JSON.parse(localStorage.getItem('kj_shop_reviews_archive')) || [];
-      } catch (e) {
-        archive = [];
-      }
+      let archive = safeStorageLoad('kj_shop_reviews_archive', []);
       const title = `${shop.name} (${shop.requester || '회원'} 추천)`;
       
       // Check if entry with same shop name already exists
@@ -276,7 +271,7 @@
         archive.unshift(item);
       }
 
-      localStorage.setItem('kj_shop_reviews_archive', JSON.stringify(archive));
+      safeStorageSave('kj_shop_reviews_archive', archive);
       renderShopArchiveList(); // Refresh list immediately!
       showToast("맛집 리뷰 카드가 보관함에 저장되었습니다.");
     }
@@ -285,12 +280,7 @@
       const container = document.getElementById('shop-archive-list');
       if (!container) return;
       container.innerHTML = '';
-      let archive = [];
-      try {
-        archive = JSON.parse(localStorage.getItem('kj_shop_reviews_archive')) || [];
-      } catch (e) {
-        archive = [];
-      }
+      let archive = safeStorageLoad('kj_shop_reviews_archive', []);
       if (archive.length === 0) {
         container.innerHTML = `
           <div class="flex flex-col items-center justify-center py-16 text-center text-[var(--app-text-muted)] border border-dashed border-[var(--app-panel-border)] rounded-xl bg-[var(--app-panel-bg)]/30 p-8 w-full">
@@ -327,12 +317,7 @@
 
     function loadShopFromArchive(id) {
       saveShopBackup();
-      let archive = [];
-      try {
-        archive = JSON.parse(localStorage.getItem('kj_shop_reviews_archive')) || [];
-      } catch (e) {
-        archive = [];
-      }
+      let archive = safeStorageLoad('kj_shop_reviews_archive', []);
       const item = archive.find(i => i.id === id);
       if (!item) return;
 
@@ -346,14 +331,9 @@
 
     function deleteShopFromArchive(id) {
       if (!confirm("정말 이 맛집 리뷰를 삭제하시겠습니까?")) return;
-      let archive = [];
-      try {
-        archive = JSON.parse(localStorage.getItem('kj_shop_reviews_archive')) || [];
-      } catch (e) {
-        archive = [];
-      }
+      let archive = safeStorageLoad('kj_shop_reviews_archive', []);
       archive = archive.filter(i => i.id !== id);
-      localStorage.setItem('kj_shop_reviews_archive', JSON.stringify(archive));
+      safeStorageSave('kj_shop_reviews_archive', archive);
       renderShopArchiveList();
       showToast("삭제되었습니다.");
     }
@@ -503,7 +483,7 @@
             </div>
           `;
 
-          await new Promise(resolve => setTimeout(resolve, 300));
+          await safeRenderDelay(exportContainer, 600);
 
           const dataUrl = await htmlToImage.toPng(exportContainer.firstElementChild, {
             width: 1080,
@@ -533,68 +513,39 @@
 
 
     async function generateShopAI() {
-      const apiKey = document.getElementById('gemini-api-key').value.trim();
       const shopName = document.getElementById('shop-ai-name').value.trim();
 
-      if (!apiKey) {
-        alert("Gemini API Key를 상단 설정에서 먼저 입력해주세요!");
-        return;
-      }
       if (!shopName) {
-        alert("가게 이름을 입력해주세요!");
+        showToast("가게 이름을 입력해주세요!");
         return;
       }
 
-      const loader = document.getElementById('export-loader');
-      if (loader) {
-        document.getElementById('loader-title').innerText = "AI 맛집 리뷰 작성 중...";
-        document.getElementById('loader-subtitle').innerText = `'${shopName}'의 분위기, 추천 음식, 솔직 후기를 작성하고 있습니다.`;
-        loader.classList.remove('hidden');
-      }
+      const prompt = `
+        가게 이름 '${shopName}'에 대한 감성적인 한국어 맛집 리뷰를 만들어 JSON 형태로 출력해주세요.
+        - vibe는 1-2문장의 감도 높고 서정적인 묘사입니다.
+        - food는 가게에 딱 어울리는 대표 메뉴 한 가지입니다.
+        - review는 친구가 조곤조곤 속삭이듯 말해주는 솔직하고 따뜻한 어조의 후기입니다 (2-3문장).
+        - category는 맛집 분류(korean, dessert, cafe, japanese, western) 중 가장 적절한 하나를 골라주세요.
+      `;
+
+      const responseSchema = {
+        type: "object",
+        properties: {
+          name: { type: "string" },
+          vibe: { type: "string" },
+          food: { type: "string" },
+          review: { type: "string" },
+          category: { type: "string", enum: ["korean", "dessert", "cafe", "japanese", "western"], description: "One of: korean, dessert, cafe, japanese, western" }
+        },
+        required: ["name", "vibe", "food", "review", "category"],
+        additionalProperties: false
+      };
 
       try {
-        const modelName = document.getElementById('gemini-model').value || 'gemini-2.5-flash';
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
-
-        const responseSchema = {
-          type: "OBJECT",
-          properties: {
-            name: { type: "STRING" },
-            vibe: { type: "STRING" },
-            food: { type: "STRING" },
-            review: { type: "STRING" },
-            category: { type: "STRING", description: "One of: korean, dessert, cafe, japanese, western" }
-          },
-          required: ["name", "vibe", "food", "review", "category"]
-        };
-
-        const prompt = `
-          가게 이름 '${shopName}'에 대한 감성적인 한국어 맛집 리뷰를 만들어주세요.
-          - vibe는 1-2문장의 감도 높고 서정적인 묘사입니다.
-          - food는 가게에 딱 어울리는 대표 메뉴 한 가지입니다.
-          - review는 친구가 조곤조곤 속삭이듯 말해주는 솔직하고 따뜻한 어조의 후기입니다 (2-3문장).
-          - category는 맛집 분류(korean, dessert, cafe, japanese, western) 중 가장 적절한 하나를 골라주세요.
-        `;
-
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              responseMimeType: "application/json",
-              responseSchema: responseSchema,
-              temperature: 0.7
-            }
-          })
+        const aiResult = await callOpenAIApi(prompt, "shop_response", responseSchema, {
+          title: "AI 맛집 리뷰 작성 중...",
+          subtitle: `'${shopName}'의 분위기, 추천 음식, 솔직 후기를 작성하고 있습니다.`
         });
-
-        if (!response.ok) {
-          throw new Error("API 요청 실패");
-        }
-
-        const resData = await response.json();
-        const aiResult = JSON.parse(resData.candidates[0].content.parts[0].text);
 
         saveShopBackup();
 
@@ -643,9 +594,6 @@
         showToast("🎉 AI 맛집 리뷰 글 작성이 완료되었습니다!");
       } catch (err) {
         console.error(err);
-        alert("AI 리뷰 작성 실패: " + err.message);
-      } finally {
-        if (loader) loader.classList.add('hidden');
       }
     }
 

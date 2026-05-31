@@ -102,6 +102,43 @@
       --overlay-blend: rgba(246, 244, 240, 0.45);
     }
 
+    
+    .theme-sakura {
+      --bg-color: #fdf2f4;
+      --card-bg: #ffffff;
+      --border-color: rgba(239, 68, 68, 0.15);
+      --text-main: #5a3d46;
+      --text-sub: #b78796;
+    }
+    .theme-midnight {
+      --bg-color: #0b1120;
+      --card-bg: #141b2d;
+      --border-color: rgba(212, 175, 55, 0.25);
+      --text-main: #f8fafc;
+      --text-sub: #d4af37;
+    }
+    .theme-polaroid {
+      --bg-color: #f4eee1;
+      --card-bg: #fffff8;
+      --border-color: rgba(139, 115, 85, 0.2);
+      --text-main: #4a3b32;
+      --text-sub: #8b7355;
+    }
+    .theme-minimal {
+      --bg-color: #000000;
+      --card-bg: #111111;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text-main: #ffffff;
+      --text-sub: #a3a3a3;
+    }
+    .theme-magazine {
+      --bg-color: #ffffff;
+      --card-bg: #f8f8f8;
+      --border-color: #000000;
+      --text-main: #000000;
+      --text-sub: #555555;
+    }
+
     .theme-modern {
       --bg-color: #17181c;
       --card-bg: #222328;

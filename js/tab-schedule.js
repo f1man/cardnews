@@ -237,12 +237,8 @@
         alert("보관할 교류회 일정의 제목을 입력해 주세요!");
         return;
       }
-      let archive = [];
-      try {
-        archive = JSON.parse(localStorage.getItem('kj_meetups_archive')) || [];
-      } catch (e) {
-        archive = [];
-      }
+      let archive = safeStorageLoad('kj_schedule_archive', []);
+      
       // Check if entry with same meetup title already exists
       const existingIndex = archive.findIndex(item => item.meetup && item.meetup.title === meetup.title);
 
@@ -262,21 +258,16 @@
         archive.unshift(item);
       }
 
-      localStorage.setItem('kj_meetups_archive', JSON.stringify(archive));
+      safeStorageSave('kj_schedule_archive', archive);
       renderScheduleArchiveList(); // Refresh list immediately!
-      showToast("일정 정보가 보관함에 저장되었습니다.");
+      showToast("교류회 일정이 보관함에 저장되었습니다.");
     }
 
     function renderScheduleArchiveList() {
       const container = document.getElementById('schedule-archive-list');
       if (!container) return;
       container.innerHTML = '';
-      let archive = [];
-      try {
-        archive = JSON.parse(localStorage.getItem('kj_meetups_archive')) || [];
-      } catch (e) {
-        archive = [];
-      }
+      let archive = safeStorageLoad('kj_schedule_archive', []);
       if (archive.length === 0) {
         container.innerHTML = `
           <div class="flex flex-col items-center justify-center py-16 text-center text-[var(--app-text-muted)] border border-dashed border-[var(--app-panel-border)] rounded-xl bg-[var(--app-panel-bg)]/30 p-8 w-full">
@@ -313,12 +304,7 @@
 
     function loadScheduleFromArchive(id) {
       saveScheduleBackup();
-      let archive = [];
-      try {
-        archive = JSON.parse(localStorage.getItem('kj_meetups_archive')) || [];
-      } catch (e) {
-        archive = [];
-      }
+      let archive = safeStorageLoad('kj_schedule_archive', []);
       const item = archive.find(i => i.id === id);
       if (!item) return;
 
@@ -331,15 +317,10 @@
     }
 
     function deleteScheduleFromArchive(id) {
-      if (!confirm("정말 이 일정을 삭제하시겠습니까?")) return;
-      let archive = [];
-      try {
-        archive = JSON.parse(localStorage.getItem('kj_meetups_archive')) || [];
-      } catch (e) {
-        archive = [];
-      }
+      if (!confirm("정말 이 교류회 일정을 삭제하시겠습니까?")) return;
+      let archive = safeStorageLoad('kj_schedule_archive', []);
       archive = archive.filter(i => i.id !== id);
-      localStorage.setItem('kj_meetups_archive', JSON.stringify(archive));
+      safeStorageSave('kj_schedule_archive', archive);
       renderScheduleArchiveList();
       showToast("삭제되었습니다.");
     }
@@ -541,7 +522,7 @@
       const originalIndex = activeMeetupIndex;
       try {
         const zip = new JSZip();
-        const render = document.getElementById('schedule-viewport-wrapper');
+        const exportContainer = document.getElementById('schedule-viewport-wrapper');
 
         for (let i = 0; i < meetups.length; i++) {
           if (loader) {
@@ -551,9 +532,11 @@
           activeMeetupIndex = i;
           renderActiveMeetupCard();
 
-          await new Promise(resolve => setTimeout(resolve, 350));
+          // Wait longer to prevent browser freeze and ensure fonts/images render
+          await new Promise(resolve => setTimeout(resolve, 600));
 
-          const dataUrl = await htmlToImage.toPng(render, {
+          const dataUrl = await htmlToImage.toPng(exportContainer.firstElementChild, {
+            width: 1080,
             pixelRatio: 3,
             cacheBust: true,
             skipFonts: true
